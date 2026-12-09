@@ -115,7 +115,20 @@ code{background:#17142b; border:1px solid var(--line); border-radius:6px; paddin
 
 <section>
 <h2>データについて</h2>
-<p class="muted">財布と受付記録はこのブラウザ内に保存されます。消したいときは下のボタンから初期化できます（元に戻せません）。</p>
+<p class="muted">財布と受付記録はこのブラウザ内に保存されます。別の端末やブラウザへ引っ越すときは、下の「セーブデータ」でコピー＆ペーストできます。</p>
+
+<label class="f">セーブデータ（書き出し）</label>
+<button class="sub" id="exportBtn">セーブデータを表示する</button>
+<textarea id="exportText" readonly placeholder="ここにセーブデータが表示されます" style="margin-top:10px;"></textarea>
+<button class="sub" id="copySaveBtn">セーブデータをコピーする</button>
+<p class="msg" id="exportMsg"></p>
+
+<label class="f">セーブデータ（読み込み）</label>
+<textarea id="importText" placeholder="引っ越し先で、セーブデータをここに貼り付けてください"></textarea>
+<button class="sub" id="importBtn">貼り付けたデータを読み込む</button>
+<p class="msg" id="importMsg"></p>
+
+<p class="muted" style="margin-top:14px;">消したいときは下のボタンから初期化できます（元に戻せません）。</p>
 <button class="sub" id="resetBtn">データを初期化する</button>
 </section>
 
@@ -236,6 +249,84 @@ ta.select();
 msg.textContent = "自動コピーができなかったので、全選択しました。そのままコピーしてください。";
 msg.className = "msg ng";
 }
+});
+
+function saveHash(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) >>> 0; }
+  return h.toString(16).padStart(8,"0");
+}
+function encodeSave(){
+  const payload = JSON.stringify({
+    v:1,
+    credits: state.credits,
+    totalEarned: state.totalEarned,
+    usedCodes: state.usedCodes,
+    usedDates: state.usedDates,
+    exportedAt: new Date().toISOString()
+  });
+  const bytes = new TextEncoder().encode(payload);
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  const b64 = btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return "CGSAVE1." + b64 + "." + saveHash(b64);
+}
+function decodeSave(text){
+  const t = text.trim();
+  const m = t.match(/^CGSAVE1\.([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/);
+  if(!m) return {ok:false, error:"セーブデータの形式が違います。書き出した全文を、そのまま貼ってください。"};
+  if(saveHash(m[1]) !== m[2]) return {ok:false, error:"セーブデータが壊れているようです（チェック不一致）。コピーし直してください。"};
+  let obj;
+  try{
+    const b64 = m[1].replace(/-/g,"+").replace(/_/g,"/");
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    obj = JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){ return {ok:false, error:"セーブデータを読み取れませんでした。コピーし直してください。"}; }
+  if(!obj || obj.v !== 1) return {ok:false, error:"対応していないバージョンのセーブデータです。"};
+  const credits = obj.credits, totalEarned = obj.totalEarned;
+  if(!Number.isInteger(credits) || credits < 0 || credits > 999999999) return {ok:false, error:"クレジットの値が正しくありません。"};
+  if(!Number.isInteger(totalEarned) || totalEarned < 0 || totalEarned > 999999999) return {ok:false, error:"獲得合計の値が正しくありません。"};
+  if(!Array.isArray(obj.usedCodes) || !Array.isArray(obj.usedDates)) return {ok:false, error:"受付記録の形式が正しくありません。"};
+  const codeRe = /^CG1-\d{8}-\d{3}-\d{3}-\d{3}-\d{2}$/;
+  const usedCodes = [...new Set(obj.usedCodes.filter(c => typeof c === "string" && codeRe.test(c)))];
+  const usedDates = [...new Set(obj.usedDates.filter(d => typeof d === "string" && /^\d{8}$/.test(d)))];
+  if(usedCodes.length !== obj.usedCodes.length || usedDates.length !== obj.usedDates.length)
+    return {ok:false, error:"受付記録に正しくないデータが含まれています。"};
+  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates}};
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  document.getElementById("exportText").value = encodeSave();
+  const msg = document.getElementById("exportMsg");
+  msg.textContent = "表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。";
+  msg.className = "msg ok";
+});
+document.getElementById("copySaveBtn").addEventListener("click", async () => {
+  const ta = document.getElementById("exportText");
+  const msg = document.getElementById("exportMsg");
+  if(!ta.value) ta.value = encodeSave();
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    msg.textContent = "コピーしました。";
+    msg.className = "msg ok";
+  }catch(e){
+    ta.select();
+    msg.textContent = "自動コピーができなかったので、全選択しました。そのままコピーしてください。";
+    msg.className = "msg ng";
+  }
+});
+document.getElementById("importBtn").addEventListener("click", () => {
+  const msg = document.getElementById("importMsg");
+  const r = decodeSave(document.getElementById("importText").value);
+  if(!r.ok){ msg.textContent = r.error; msg.className = "msg ng"; return; }
+  const s = r.state;
+  if(!confirm("今のデータを、貼り付けたセーブデータで上書きします。\n\n読み込む内容：クレジット " + s.credits + "／獲得合計 " + s.totalEarned + "／コード受付 " + s.usedCodes.length + " 回\n\nよろしいですか？")) return;
+  state = s;
+  saveState(state); render();
+  msg.textContent = "読み込みました！ クレジット " + s.credits + "、コード受付 " + s.usedCodes.length + " 回のデータになりました。";
+  msg.className = "msg ok";
+  document.getElementById("importText").value = "";
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
