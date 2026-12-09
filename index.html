@@ -60,6 +60,10 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
     color:#fff; font-size:21px; letter-spacing:.4em; text-indent:.4em; font-weight:bold; text-shadow:0 1px 6px rgba(30,110,150,.55); transition:transform .15s ease;}
   #startBtn:hover{transform:scale(1.04);}
   #startBtn:active{transform:scale(.98);}
+  #continueBtn{margin-top:10px; width:min(78vw,320px); height:74px; border:none; cursor:pointer; background:url(assets/white_long.png) center/contain no-repeat; background-color:transparent;
+    color:#3d9bc9; font-size:20px; letter-spacing:.35em; text-indent:.35em; font-weight:bold; text-shadow:0 1px 4px rgba(255,255,255,.8); transition:transform .15s ease;}
+  #continueBtn:hover{transform:scale(1.04);}
+  #continueBtn:active{transform:scale(.98);}
   .titleCaption{margin-top:14px; color:#8a97a5; font-size:12.5px; letter-spacing:.12em;}
 </style>
 </head>
@@ -81,7 +85,8 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
       </svg>
     </div>
     <div class="micShadow"></div>
-    <button id="startBtn">start</button>
+    <button id="startBtn">restart</button>
+    <button id="continueBtn">continue</button>
     <p class="titleCaption">AI採点で貯めるキャラガチャ</p>
   </div>
 </div>
@@ -152,9 +157,10 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </div>
 </section>
 
-<section>
+<section id="dataSection">
 <h2>データについて</h2>
 <p class="muted">財布と受付記録はこのブラウザ内に保存されます。別の端末やブラウザへ引っ越すときは、下の「セーブデータ」でコピー＆ペーストできます。</p>
+<p id="saveNotice" style="display:none; color:var(--ng); font-weight:bold;">このブラウザにセーブデータが見つかりませんでした。前に遊んだ時のセーブデータを持っている人は、下の「セーブデータ（読み込み）」の欄に貼り付けて「読み込む」を押してね。初めての人は、このまま上のコード受付から遊べます。</p>
 
 <label class="f">セーブデータ（書き出し）</label>
 <button class="sub" id="exportBtn">セーブデータを表示する</button>
@@ -392,9 +398,31 @@ document.getElementById("importBtn").addEventListener("click", () => {
     field.appendChild(t);
   }
   const ts = document.getElementById("titleScreen");
-  document.getElementById("startBtn").addEventListener("click", () => {
+  const enterGame = () => {
     ts.classList.add("hide");
     setTimeout(() => { ts.style.display = "none"; }, 650);
+  };
+  const hasData = () => state.credits > 0 || state.totalEarned > 0 || state.usedCodes.length > 0;
+  document.getElementById("startBtn").addEventListener("click", () => {
+    if (hasData()){
+      if (!confirm("このブラウザにセーブデータがあります。\nrestartすると今のデータ（クレジット・受付済みコードの記録）が全部消えます。\n本当に最初から始めますか？")) return;
+      state = {credits:0, totalEarned:0, usedCodes:[], usedDates:[]};
+      saveState(state); render();
+      document.getElementById("exportText").value = "";
+      document.getElementById("importText").value = "";
+      document.getElementById("redeemMsg").textContent = "";
+    }
+    enterGame();
+  });
+  document.getElementById("continueBtn").addEventListener("click", () => {
+    enterGame();
+    if (!hasData()){
+      setTimeout(() => {
+        document.getElementById("dataSection").scrollIntoView({behavior:"smooth", block:"start"});
+        document.getElementById("saveNotice").style.display = "block";
+        document.getElementById("importText").focus({preventScroll:true});
+      }, 700);
+    }
   });
 })();
 
