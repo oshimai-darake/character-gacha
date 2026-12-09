@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラガチャ（仮）| AI採点で貯めるガチャ</title>
+<style>
+:root{
+--bg:#17142b; --panel:#221e3f; --panel2:#2b2650; --line:#4a4380;
+--text:#f4f1ff; --muted:#b9b3dd; --accent:#ffb3d9; --accent2:#8be0ff;
+--gold:#ffd76e; --ok:#7dffb0; --ng:#ff8b8b;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:20px 14px 60px;}
+.wrap{max-width:680px; margin:0 auto;}
+header{text-align:center; padding:26px 10px 8px;}
+.badge{display:inline-block; border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:2px 14px; font-size:13px; letter-spacing:.15em;}
+h1{font-size:32px; margin:12px 0 6px; letter-spacing:.05em;}
+h1.pink{color:var(--accent);} h1.blue{color:var(--accent2);}
+.tagline{color:var(--muted); font-size:14px;}
+section{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:18px;}
+h2{font-size:19px; margin-bottom:10px; border-left:5px solid var(--accent); padding-left:10px;}
+p, li{font-size:14.5px;}
+.muted{color:var(--muted);}
+ol.steps{padding-left:22px;}
+ol.steps li{margin:6px 0;}
+.wallet{display:flex; gap:12px; flex-wrap:wrap;}
+.wallet.box{flex:1; min-width:140px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center;}
+.wallet.num{font-size:28px; font-weight:bold; color:var(--gold);}
+.wallet.label{font-size:12px; color:var(--muted);}
+label.f{display:block; font-size:13px; color:var(--muted); margin:12px 0 6px;}
+input[type=text]{width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#17142b; color:var(--text); font-size:16px; letter-spacing:.06em;}
+button{cursor:pointer; border:none; border-radius:999px; padding:12px 26px; font-size:15px; font-weight:bold; background:var(--accent); color:#3a1030; margin-top:14px;}
+button:disabled{background:#55507a; color:#a49ec9; cursor:not-allowed;}
+button.sub{background:var(--panel2); color:var(--text); border:1px solid var(--line); font-weight:normal; font-size:13px; padding:8px 18px;}
+.msg{margin-top:12px; font-size:14px; min-height:1.5em;}
+.msg.ok{color:var(--ok);}.msg.ng{color:var(--ng);}
+textarea{width:100%; height:180px; padding:12px; border-radius:10px; border:1px solid var(--line); background:#17142b; color:var(--muted); font-size:12.5px; line-height:1.6;}
+table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px;}
+th,td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+th{background:var(--panel2);}
+.soon{text-align:center; padding:16px 8px; color:var(--muted);}
+.soon.big{font-size:20px; color:var(--text); margin-bottom:6px;}
+.lock{font-size:26px;}
+footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
+code{background:#17142b; border:1px solid var(--line); border-radius:6px; padding:1px 7px; font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="badge">β版・先行公開</span>
+<h1><span class="pink">キャラ</span><span class="blue">ガチャ</span>（仮）</h1>
+<p class="tagline">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
+</header>
+
+<section>
+<h2>あそびかた</h2>
+<ol class="steps">
+<li>その日にAIで画像を<strong>10枚</strong>生成する（pixAIなど、ツールは自由）</li>
+<li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す</li>
+<li>AIが出してくれた<strong>コード</strong>を、このページに入力するとクレジットが貯まる（1日1回まで）</li>
+<li>クレジットでガチャを回してキャラを集める。特定の組み合わせが揃うと、曲が解放される（準備中）</li>
+</ol>
+</section>
+
+<section>
+<h2>あなたの財布</h2>
+<div class="wallet">
+<div class="box"><div class="num" id="credits">0</div><div class="label">クレジット</div></div>
+<div class="box"><div class="num" id="totalEarned">0</div><div class="label">今までの獲得合計</div></div>
+<div class="box"><div class="num" id="redeemCount">0</div><div class="label">コード受付回数</div></div>
+</div>
+<p class="muted" style="margin-top:10px; font-size:12.5px;">データはこのブラウザの中にだけ保存されます。別の端末・ブラウザでは引き継がれません。</p>
+
+<label class="f" for="codeInput">AIから受け取ったコード</label>
+<input type="text" id="codeInput" placeholder="CG1-20261209-100-187-287-96" autocomplete="off" spellcheck="false">
+<button id="redeemBtn">コードを受け付ける</button>
+<p class="msg" id="redeemMsg"></p>
+</section>
+
+<section>
+<h2>採点用プロンプト</h2>
+<p>全文をコピーして、内を埋めて、画像10枚と一緒に自分のAIへ送ってください。</p>
+<p style="margin:8px 0;" class="muted">採点の内訳：基礎点（1枚10点・最大100）＋芸術スコア（個別評価 最大200＋セットボーナス 最大50）＝ <strong>1日最大350クレジット</strong></p>
+<textarea id="promptText" readonly></textarea>
+<button class="sub" id="copyBtn">プロンプトをコピーする</button>
+<p class="msg" id="copyMsg"></p>
+<table>
+<tr><th>項目</th><th>配点</th><th>見るポイント</th></tr>
+<tr><td>構図</td><td>0〜5</td><td>意図の明確さ、視線誘導、配置の工夫</td></tr>
+<tr><td>色彩</td><td>0〜5</td><td>色の調和、雰囲気、光の使い方</td></tr>
+<tr><td>ディティール</td><td>0〜5</td><td>髪や質感の描き込み、破綻の少なさ</td></tr>
+<tr><td>魅力・独創性</td><td>0〜5</td><td>その絵ならではの発想、キャラの魅力</td></tr>
+<tr><td>セットボーナス</td><td>0〜50</td><td>統一感（20）・バラエティ（15）・ベストショット（15）</td></tr>
+</table>
+</section>
+
+<section>
+<h2>ガチャ</h2>
+<div class="soon">
+<div class="big">準備中</div>
+<p>キャラクターのラインナップを準備しています。<br>今のうちにクレジットを貯めておいてね。ガチャ1回＝100クレジット（予定）</p>
+<button disabled>ガチャを回す（準備中）</button>
+</div>
+</section>
+
+<section>
+<h2>解放される曲</h2>
+<div class="soon">
+<div class="lock">🔒</div>
+<p>特定のキャラクターの組み合わせが揃うと、ここで曲が聴けるようになります。<br>ラインナップは準備中です。</p>
+</div>
+</section>
+
+<section>
+<h2>データについて</h2>
+<p class="muted">財布と受付記録はこのブラウザ内に保存されます。消したいときは下のボタンから初期化できます（元に戻せません）。</p>
+<button class="sub" id="resetBtn">データを初期化する</button>
+</section>
+
+<footer>キャラガチャ（仮）β版</footer>
+</div>
+
+<script>
+const PROMPT_TEXT = `あなたは画像採点AIです。これから渡す画像を、以下のルールで厳密に採点してください。推測で画像の内容を補わないこと。画像が見えない場合は採点を中止し、その旨だけ伝えてください。
+
+（例：2026-12-09）
+10枚（足りない場合は実際の枚数）
+
+## 採点ルール
+1. 基礎点：画像1枚につき10点（10枚で100点満点）。
+2. 個別評価：画像1枚ごとに、以下の4項目を0〜5点で採点してください（1枚最大20点）。
+- 構図：意図の明確さ、視線誘導、余白や配置の工夫
+- 色彩：色の調和、雰囲気づくり、光の使い方
+- ディティール：髪や質感の描き込み、破綻の少なさ
+- 魅力・独創性：その絵ならではの発想、キャラクターの魅力の引き出し方
+目安：5点＝明確な意図と目を引く工夫がある／3点＝成立しているが標準的／1点＝要素が弱いか破綻が目立つ／0点＝ほぼ見られない
+3. セットボーナス（画像が10枚揃っている場合のみ、最大50点）：
+- 統一感 0〜20点：10枚を通した世界観・画風の一貫性
+- バラエティ 0〜15点：構図・表情・場面の幅
+- ベストショット 0〜15点：最も優れた1枚への追加評価
+4. 芸術スコア ＝ 個別評価の合計 ＋ セットボーナス（上限250点）。
+
+## 出力形式
+まず、画像ごとの採点表（4項目と小計）と、セットボーナスの内訳を表で示してください。
+次に、以下の計算を1ステップずつ示してください。
+- 個別評価の合計
+- 芸術スコア（上限250で切り捨て）
+- 基礎点
+- 合計 ＝ 基礎点 ＋ 芸術スコア
+- チェック数字 ＝（合計 ＋ 日付の「日」の数）÷ 100 の余り（2桁、足りない場合は先頭に0）
+
+最後に、次の形式のコードを、コードブロック内に1行だけで出力してください。形式を変えたり、余分な文字を付けたりしないでください。
+
+CG1-YYYYMMDD-BBB-AAA-TTT-CC
+
+- YYYYMMDD：今日の日付（数字のみ、例 20261209）
+- BBB：基礎点（3桁ゼロ埋め）
+- AAA：芸術スコア（3桁ゼロ埋め）
+- TTT：合計（3桁ゼロ埋め）
+- CC：チェック数字（2桁ゼロ埋め）`;
+
+const KEY = "cg1_state_v1";
+function loadState(){
+try{
+const s = JSON.parse(localStorage.getItem(KEY));
+if(s && typeof s.credits === "number") return s;
+}catch(e){}
+return {credits:0, totalEarned:0, usedCodes:[], usedDates:[]};
+}
+function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s));}
+let state = loadState();
+
+function render(){
+document.getElementById("credits").textContent = state.credits;
+document.getElementById("totalEarned").textContent = state.totalEarned;
+document.getElementById("redeemCount").textContent = state.usedCodes.length;
+}
+document.getElementById("promptText").value = PROMPT_TEXT;
+render();
+
+function dayDiff(d){
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+return Math.round((today - target) / 86400000);
+}
+
+function validateCode(raw){
+const code = raw.trim().toUpperCase();
+const m = code.match(/^CG1-(\d{8})-(\d{3})-(\d{3})-(\d{3})-(\d{2})$/);
+if(!m) return {ok:false, error:"コードの形式が違います。AIが出したコードを、そのまま貼ってください。"};
+const ds = m[1];
+const base = parseInt(m[2],10), art = parseInt(m[3],10), total = parseInt(m[4],10), cc = parseInt(m[5],10);
+const y = parseInt(ds.slice(0,4),10), mo = parseInt(ds.slice(4,6),10), da = parseInt(ds.slice(6,8),10);
+const d = new Date(y, mo-1, da);
+if(d.getFullYear()!==y || d.getMonth()!==mo-1 || d.getDate()!==da) return {ok:false, error:"日付が正しくありません。"};
+const diff = dayDiff(d);
+if(diff < 0) return {ok:false, error:"未来の日付のコードは受け付けできません。"};
+if(diff > 3) return {ok:false, error:"このコードは期限切れです（受け付けは3日以内）。"};
+if(base < 0 || base > 100 || base % 10!== 0) return {ok:false, error:"基礎点が範囲外です（0〜100、10点刻み）。"};
+if(art < 0 || art > 250) return {ok:false, error:"芸術スコアが範囲外です（0〜250）。"};
+if(total!== base + art || total > 350) return {ok:false, error:"合計が合いません。AIにコードの再発行を頼んでください。"};
+if(cc!== (total + da) % 100) return {ok:false, error:"チェック数字が合いません。AIに計算し直してもらってください。"};
+if(state.usedCodes.includes(code)) return {ok:false, error:"このコードは使用済みです。"};
+if(state.usedDates.includes(ds)) return {ok:false, error:"その日付のコードはもう受け付け済みです（1日1回まで）。"};
+return {ok:true, code, total, base, art};
+}
+
+document.getElementById("redeemBtn").addEventListener("click", () => {
+const input = document.getElementById("codeInput");
+const msg = document.getElementById("redeemMsg");
+const r = validateCode(input.value);
+if(!r.ok){ msg.textContent = r.error; msg.className = "msg ng"; return;}
+state.credits += r.total;
+state.totalEarned += r.total;
+state.usedCodes.push(r.code);
+const ds = r.code.split("-")[1];
+state.usedDates.push(ds);
+saveState(state); render();
+msg.textContent = "受け付けました！ 基礎点 " + r.base + " ＋ 芸術スコア " + r.art + " ＝ " + r.total + " クレジットを獲得！";
+msg.className = "msg ok";
+input.value = "";
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+const msg = document.getElementById("copyMsg");
+try{
+await navigator.clipboard.writeText(PROMPT_TEXT);
+msg.textContent = "コピーしました。自分のAIに、画像10枚と一緒に貼ってください。";
+msg.className = "msg ok";
+}catch(e){
+const ta = document.getElementById("promptText");
+ta.select();
+msg.textContent = "自動コピーができなかったので、全選択しました。そのままコピーしてください。";
+msg.className = "msg ng";
+}
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+if(!confirm("財布と受付記録をすべて消します。よろしいですか？")) return;
+state = {credits:0, totalEarned:0, usedCodes:[], usedDates:[]};
+saveState(state); render();
+const msg = document.getElementById("redeemMsg");
+msg.textContent = "初期化しました。"; msg.className = "msg";
+});
+</script>
+</body>
+</html>
