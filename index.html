@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>キャラガチャ（仮）| AI採点で貯めるガチャ</title>
+<title>tell me, 01 | AI採点で貯めるキャラガチャ</title>
 <style>
 :root{
 --bg:#17142b; --panel:#221e3f; --panel2:#2b2650; --line:#4a4380;
@@ -44,13 +44,63 @@ th{background:var(--panel2);}
 .lock{font-size:26px;}
 footer{text-align:center; color:var(--muted); font-size:12px; margin-top:26px;}
 code{background:#17142b; border:1px solid var(--line); border-radius:6px; padding:1px 7px; font-size:13px;}
+  /* ===== タイトル画面 ===== */
+  #titleScreen{position:fixed; inset:0; z-index:999; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#fdfcf8 0%,#f7f5ef 55%,#eef4f6 100%); transition:opacity .6s ease; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+  #titleScreen.hide{opacity:0; pointer-events:none;}
+  .opalLayer{position:absolute; left:0; right:0; top:0; height:48%; background-image:url(assets/whiteopal.png); background-size:240px 160px; background-repeat:repeat; pointer-events:none;}
+  .opalSharp{opacity:.95; -webkit-mask-image:linear-gradient(180deg,#000 20%,transparent 92%); mask-image:linear-gradient(180deg,#000 20%,transparent 92%);}
+  .opalBlur{opacity:.55; filter:blur(7px); -webkit-mask-image:linear-gradient(180deg,transparent 30%,#000 55%,transparent 98%); mask-image:linear-gradient(180deg,transparent 30%,#000 55%,transparent 98%);}
+  .tri{position:absolute; clip-path:polygon(50% 0,100% 100%,0 100%); pointer-events:none; animation:triFloat ease-in-out infinite alternate;}
+  @keyframes triFloat{from{transform:translateY(-6px) rotate(-6deg);} to{transform:translateY(10px) rotate(8deg);}}
+  .titleInner{position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; padding:0 18px; width:100%;}
+  .titleLogo{width:min(80vw,440px); height:auto; filter:drop-shadow(0 10px 24px rgba(140,170,200,.35));}
+  .prismWrap{position:relative; width:110px; height:86px; margin-top:2px;}
+  .prism{position:absolute; left:50%; top:0; width:84px; height:74px; transform:translateX(-50%);
+    background:linear-gradient(160deg,rgba(255,183,213,.75),rgba(253,230,138,.75) 30%,rgba(165,243,252,.8) 62%,rgba(196,181,253,.75));
+    clip-path:polygon(50% 0,100% 100%,0 100%); animation:prismFloat 4.5s ease-in-out infinite alternate;}
+  @keyframes prismFloat{from{transform:translateX(-50%) translateY(-4px) rotate(-3deg);} to{transform:translateX(-50%) translateY(6px) rotate(3deg);}}
+  .micFloat{animation:micFloat 3.2s ease-in-out infinite; margin-top:0;}
+  @keyframes micFloat{0%,100%{transform:translateY(-5px);} 50%{transform:translateY(7px);}}
+  .micShadow{width:92px; height:16px; border-radius:50%; background:rgba(90,130,165,.35); filter:blur(7px); margin-top:2px; animation:shadowPulse 3.2s ease-in-out infinite;}
+  @keyframes shadowPulse{0%,100%{transform:scaleX(.82); opacity:.55;} 50%{transform:scaleX(1.08); opacity:.85;}}
+  #startBtn{margin-top:24px; width:min(78vw,320px); height:74px; border:none; cursor:pointer; background:url(assets/cyan_long.png) center/contain no-repeat; background-color:transparent;
+    color:#fff; font-size:21px; letter-spacing:.4em; text-indent:.4em; font-weight:bold; text-shadow:0 1px 6px rgba(30,110,150,.55); transition:transform .15s ease;}
+  #startBtn:hover{transform:scale(1.04);}
+  #startBtn:active{transform:scale(.98);}
+  .titleCaption{margin-top:14px; color:#8a97a5; font-size:12.5px; letter-spacing:.12em;}
 </style>
 </head>
 <body>
+<div id="titleScreen" role="dialog" aria-label="タイトル画面">
+  <div class="opalLayer opalSharp"></div>
+  <div class="opalLayer opalBlur"></div>
+  <div id="triField"></div>
+  <div class="titleInner">
+    <img class="titleLogo" src="assets/title.png" alt="tell me, 01">
+    <div class="prismWrap"><div class="prism"></div></div>
+    <div class="micFloat" aria-hidden="true">
+      <svg width="86" height="118" viewBox="0 0 86 118" fill="none">
+        <rect x="28" y="6" width="30" height="56" rx="15" fill="#a8dcf5"/>
+        <rect x="28" y="6" width="30" height="56" rx="15" stroke="#5db4e6" stroke-width="3"/>
+        <line x1="33" y1="22" x2="53" y2="22" stroke="#5db4e6" stroke-width="3" stroke-linecap="round"/>
+        <line x1="33" y1="33" x2="53" y2="33" stroke="#5db4e6" stroke-width="3" stroke-linecap="round"/>
+        <line x1="33" y1="44" x2="53" y2="44" stroke="#5db4e6" stroke-width="3" stroke-linecap="round"/>
+        <path d="M16 48 v10 a27 27 0 0 0 54 0 V48" stroke="#5db4e6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="43" y1="85" x2="43" y2="102" stroke="#5db4e6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="28" y1="104" x2="58" y2="104" stroke="#5db4e6" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="micShadow"></div>
+    <button id="startBtn">start</button>
+    <p class="titleCaption">AI採点で貯めるキャラガチャ</p>
+  </div>
+</div>
 <div class="wrap">
 <header>
 <span class="badge">β版・先行公開</span>
-<h1><span class="pink">キャラ</span><span class="blue">ガチャ</span>（仮）</h1>
+<img src="assets/title.png" alt="tell me, 01" style="width:min(72vw,360px); height:auto; margin-top:10px; display:block; margin-left:auto; margin-right:auto;">
+<h1 style="position:absolute; left:-9999px;">tell me, 01</h1>
 <p class="tagline">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
 </header>
 
@@ -132,7 +182,7 @@ code{background:#17142b; border:1px solid var(--line); border-radius:6px; paddin
 <button class="sub" id="resetBtn">データを初期化する</button>
 </section>
 
-<footer>キャラガチャ（仮）β版</footer>
+<footer>tell me, 01 β版</footer>
 </div>
 
 <script>
@@ -328,6 +378,30 @@ document.getElementById("importBtn").addEventListener("click", () => {
   msg.className = "msg ok";
   document.getElementById("importText").value = "";
 });
+
+(function(){
+  const field = document.getElementById("triField");
+  const colors = ["#f9a8d4","#fde68a","#a5f3fc","#c4b5fd","#bbf7d0","#fbcfe8","#bae6fd","#fed7aa"];
+  for(let i=0;i<26;i++){
+    const t = document.createElement("div");
+    t.className = "tri";
+    const size = 7 + Math.random()*20;
+    t.style.width = size + "px";
+    t.style.height = size + "px";
+    t.style.left = (Math.random()*100) + "%";
+    t.style.top = (Math.pow(Math.random(),1.6)*88) + "%";
+    t.style.background = colors[i % colors.length];
+    t.style.opacity = (0.25 + Math.random()*0.55).toFixed(2);
+    t.style.animationDuration = (2.6 + Math.random()*3.4).toFixed(2) + "s";
+    t.style.animationDelay = (-Math.random()*4).toFixed(2) + "s";
+    field.appendChild(t);
+  }
+  const ts = document.getElementById("titleScreen");
+  document.getElementById("startBtn").addEventListener("click", () => {
+    ts.classList.add("hide");
+    setTimeout(() => { ts.style.display = "none"; }, 650);
+  });
+})();
 
 document.getElementById("resetBtn").addEventListener("click", () => {
 if(!confirm("財布と受付記録をすべて消します。よろしいですか？")) return;
