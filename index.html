@@ -112,6 +112,21 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .dots{display:flex; gap:7px; justify-content:center; margin-top:13px;}
   .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
   .dots i.on{background:#38b6d9;}
+  .pullBtns{display:flex; gap:10px; margin-top:12px;}
+  .pullBtns button{flex:1;}
+  .pullBtns button:disabled{opacity:.45; cursor:default;}
+  #gachaResult{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:14px;}
+  #gachaResult:empty{margin-top:0;}
+  .cardCell{position:relative; border-radius:12px; overflow:hidden; background:#e8eff5; box-shadow:0 3px 10px rgba(90,120,160,.18);}
+  .cardCell img{width:100%; display:block; aspect-ratio:848/1280; object-fit:cover;}
+  .cardCell .cap{position:absolute; left:0; right:0; bottom:0; padding:14px 8px 6px; color:#fff; font-size:12px; font-weight:bold; letter-spacing:.04em;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(10,25,50,.72)); text-shadow:0 1px 4px rgba(0,0,0,.6);}
+  .cardCell .rar{position:absolute; top:6px; left:6px; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:bold; color:#fff; letter-spacing:.06em;}
+  .rar-N{background:#8a97a5;} .rar-R{background:#38b6d9;} .rar-SR{background:#7c6bd9;} .rar-SSR{background:#e8a13a;} .rar-L{background:linear-gradient(90deg,#ff8fb0,#ffb37a,#8fd8f2,#c9a7eb); color:#333;}
+  .cardCell .cntBadge{position:absolute; top:6px; right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:bold; background:rgba(10,25,50,.65); color:#fff;}
+  .cardCell.locked img{filter:grayscale(1) brightness(.72) contrast(.92);}
+  .cardCell.newCard{outline:3px solid #ffd76a; outline-offset:-3px;}
+  #collectionGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:12px;}
   .createBtn{position:relative; display:block; width:100%; height:78px; margin-top:18px; border:none; background:none; cursor:pointer; padding:0;}
   .createBtn img.bg{position:absolute; inset:0; width:100%; height:100%;}
   .createBtn .in{position:relative; display:flex; align-items:center; justify-content:center; gap:12px; height:100%; color:#fff; font-size:21px; font-weight:bold; letter-spacing:.22em; text-shadow:0 1px 6px rgba(20,90,130,.5);}
@@ -206,13 +221,13 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="progRow">
 <img class="ic" src="assets/icon_headphones.png" alt="">
 <span class="ttl">楽曲解放まで</span>
-<span class="cnt"><img src="assets/icon_cards.png" alt="">カード <b><span id="cardCount">0</span> / 5</b></span>
+<span class="cnt"><img src="assets/icon_cards.png" alt="">カード <b><span id="cardCount">0</span> / 35</b></span>
 </div>
 <div class="pbar">
 <img src="assets/progress_track.png" alt="">
 <img class="fillImg" id="progFill" src="assets/progress.png" alt="" style="clip-path:inset(0 100% 0 0);">
 </div>
-<p class="muted" style="font-size:12px; margin-top:8px;">カードを集めると曲が解放されます（ガチャは準備中）。</p>
+<p class="muted" style="font-size:12px; margin-top:8px;">カードを集めると曲が解放されます（解放条件は準備中）。</p>
 </div>
 <div class="missionHead">
 <img src="assets/icon_sparkle.png" alt="">
@@ -239,7 +254,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <li>その日にAIで画像を<strong>10枚</strong>生成する（pixAIなど、ツールは自由）</li>
 <li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す</li>
 <li>AIが出してくれた<strong>コード</strong>を、このページに入力するとクレジットが貯まる（1日1回まで）</li>
-<li>クレジットでガチャを回してキャラを集める。特定の組み合わせが揃うと、曲が解放される（準備中）</li>
+<li>クレジットでガチャを回してキャラを集める（1回100クレジット）。特定の組み合わせが揃うと、曲が解放される（解放条件は準備中）</li>
 </ol>
 </section>
 
@@ -277,19 +292,19 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 <section id="gachaSection">
 <h2>ガチャ</h2>
-<div class="soon">
-<div class="big">準備中</div>
-<p>キャラクターのラインナップを準備しています。<br>今のうちにクレジットを貯めておいてね。ガチャ1回＝100クレジット（予定）</p>
-<button disabled>ガチャを回す（準備中）</button>
+<p class="muted" style="font-size:13px;">1回100クレジット。排出率：N 52%／R 28%／SR 13%／SSR 5%／L 2%（キャラは均等）。<br>SSR以上が出ないまま100回引くと、100回目はSSR以上が確定します。<span id="pityInfo"></span></p>
+<div class="pullBtns">
+<button id="pull1Btn" type="button">1回引く（100）</button>
+<button id="pull10Btn" type="button">10回引く（1000）</button>
 </div>
+<p class="msg" id="gachaMsg"></p>
+<div id="gachaResult"></div>
 </section>
 
 <section id="cardSection">
 <h2>カード</h2>
-<div class="soon">
-<div class="big">まだカードがありません</div>
-<p>ガチャで集めたカードは、ここに並びます。<br>ラインナップは準備中です。</p>
-</div>
+<p class="muted" style="font-size:13px;" id="collectionInfo"></p>
+<div id="collectionGrid"></div>
 </section>
 
 <section id="songSection">
@@ -372,22 +387,105 @@ CG1-YYYYMMDD-BBB-AAA-TTT-CC
 - CC：チェック数字（2桁ゼロ埋め）`;
 
 const KEY = "cg1_state_v1";
+const CHARACTERS=[
+  {id:"mate", name:"マテ"},
+  {id:"restira", name:"レスティラ・レリクウィア"},
+  {id:"meiga", name:"冥賀 寧音"},
+  {id:"fix", name:"フィクス・アイデルハイド"},
+  {id:"mashiro", name:"マシロ"},
+  {id:"stella", name:"ステラ"},
+  {id:"munne", name:"ムンネ"}
+];
+const RARITIES=["N","R","SR","SSR","L"];
+const RATES={N:0.52, R:0.28, SR:0.13, SSR:0.05, L:0.02};
+const PULL_COST=100, PITY_LIMIT=100;
+function normalizeState(s){
+  if(!s || typeof s!=="object") s={};
+  if(typeof s.credits!=="number") s.credits=0;
+  if(typeof s.totalEarned!=="number") s.totalEarned=0;
+  if(!Array.isArray(s.usedCodes)) s.usedCodes=[];
+  if(!Array.isArray(s.usedDates)) s.usedDates=[];
+  if(!s.cards || typeof s.cards!=="object" || Array.isArray(s.cards)) s.cards={};
+  if(typeof s.pity!=="number") s.pity=0;
+  if(typeof s.totalPulls!=="number") s.totalPulls=0;
+  return s;
+}
 function loadState(){
 try{
 const s = JSON.parse(localStorage.getItem(KEY));
-if(s && typeof s.credits === "number") return s;
+if(s && typeof s.credits === "number") return normalizeState(s);
 }catch(e){}
-return {credits:0, totalEarned:0, usedCodes:[], usedDates:[]};
+return normalizeState({});
 }
 function saveState(s){ localStorage.setItem(KEY, JSON.stringify(s));}
 let state = loadState();
 
+function distinctCards(){ return Object.keys(state.cards).filter(k=>state.cards[k]>0).length; }
+function cardCellHTML(ch, rar, count, isNew){
+  const locked = !count;
+  return '<div class="cardCell'+(locked?' locked':'')+(isNew?' newCard':'')+'">'
+    + '<img src="assets/cards/'+ch.id+'_'+rar+'.jpg" alt="'+(locked?'未所持':ch.name+' '+rar)+'" loading="lazy">'
+    + '<span class="rar rar-'+rar+'">'+rar+'</span>'
+    + (count>1 ? '<span class="cntBadge">×'+count+'</span>' : '')
+    + '<div class="cap">'+(locked?'？？？':ch.name)+'</div></div>';
+}
 function render(){
+normalizeState(state);
 document.getElementById("credits").textContent = state.credits;
 document.getElementById("totalEarned").textContent = state.totalEarned;
 document.getElementById("redeemCount").textContent = state.usedCodes.length;
 document.getElementById("homeCredits").textContent = state.credits;
+const dc = distinctCards(), total = CHARACTERS.length * RARITIES.length;
+document.getElementById("cardCount").textContent = dc;
+document.getElementById("progFill").style.clipPath = "inset(0 " + (100 - dc/total*100) + "% 0 0)";
+document.getElementById("pityInfo").textContent = "（SSR以上まであと最大" + (PITY_LIMIT - state.pity) + "回）";
+document.getElementById("collectionInfo").textContent = "所持 " + dc + " / " + total + " 種類・通算 " + state.totalPulls + " 回引いています。";
+let html = "";
+for(const ch of CHARACTERS) for(const rar of RARITIES)
+  html += cardCellHTML(ch, rar, state.cards[ch.id+"_"+rar] || 0, false);
+document.getElementById("collectionGrid").innerHTML = html;
+document.getElementById("pull1Btn").disabled = state.credits < PULL_COST;
+document.getElementById("pull10Btn").disabled = state.credits < PULL_COST*10;
 }
+
+function drawRarity(){
+  if(state.pity >= PITY_LIMIT-1){
+    return Math.random() < RATES.L/(RATES.SSR+RATES.L) ? "L" : "SSR";
+  }
+  let r = Math.random();
+  for(const rar of RARITIES){ if(r < RATES[rar]) return rar; r -= RATES[rar]; }
+  return "N";
+}
+function pullGacha(times){
+  const cost = PULL_COST * times;
+  const msg = document.getElementById("gachaMsg");
+  if(state.credits < cost){
+    msg.textContent = "クレジットが足りません（必要 " + cost + "／所持 " + state.credits + "）。";
+    msg.className = "msg ng";
+    return;
+  }
+  state.credits -= cost;
+  const results = [];
+  for(let i=0;i<times;i++){
+    const rar = drawRarity();
+    const ch = CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)];
+    const key = ch.id + "_" + rar;
+    const isNew = !state.cards[key];
+    state.cards[key] = (state.cards[key] || 0) + 1;
+    state.totalPulls++;
+    state.pity = (rar==="SSR" || rar==="L") ? 0 : state.pity + 1;
+    results.push({ch, rar, isNew});
+  }
+  saveState(state);
+  render();
+  document.getElementById("gachaResult").innerHTML =
+    results.map(r=>cardCellHTML(r.ch, r.rar, 0, r.isNew).replace(' locked','')).join("");
+  const news = results.filter(r=>r.isNew).length;
+  msg.textContent = times + "回引きました。" + (news ? " NEW " + news + "枚！" : "");
+  msg.className = "msg ok";
+}
+document.getElementById("pull1Btn").addEventListener("click", ()=>pullGacha(1));
+document.getElementById("pull10Btn").addEventListener("click", ()=>pullGacha(10));
 document.getElementById("promptText").value = PROMPT_TEXT;
 render();
 
@@ -535,6 +633,9 @@ function encodeSave(){
     totalEarned: state.totalEarned,
     usedCodes: state.usedCodes,
     usedDates: state.usedDates,
+    cards: state.cards,
+    pity: state.pity,
+    totalPulls: state.totalPulls,
     exportedAt: new Date().toISOString()
   });
   const bytes = new TextEncoder().encode(payload);
@@ -565,7 +666,25 @@ function decodeSave(text){
   const usedDates = [...new Set(obj.usedDates.filter(d => typeof d === "string" && /^\d{8}$/.test(d)))];
   if(usedCodes.length !== obj.usedCodes.length || usedDates.length !== obj.usedDates.length)
     return {ok:false, error:"受付記録に正しくないデータが含まれています。"};
-  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates}};
+  const cards = {};
+  if(obj.cards !== undefined){
+    if(!obj.cards || typeof obj.cards !== "object" || Array.isArray(obj.cards))
+      return {ok:false, error:"カード記録の形式が正しくありません。"};
+    const validKeys = new Set();
+    for(const ch of CHARACTERS) for(const rar of RARITIES) validKeys.add(ch.id+"_"+rar);
+    for(const [k,v] of Object.entries(obj.cards)){
+      if(!validKeys.has(k) || !Number.isInteger(v) || v < 1 || v > 999999)
+        return {ok:false, error:"カード記録に正しくないデータが含まれています。"};
+      cards[k] = v;
+    }
+  }
+  const pity = obj.pity === undefined ? 0 : obj.pity;
+  const totalPulls = obj.totalPulls === undefined ? 0 : obj.totalPulls;
+  if(!Number.isInteger(pity) || pity < 0 || pity >= PITY_LIMIT)
+    return {ok:false, error:"天井カウンタの値が正しくありません。"};
+  if(!Number.isInteger(totalPulls) || totalPulls < 0 || totalPulls > 999999999)
+    return {ok:false, error:"ガチャ回数の値が正しくありません。"};
+  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls}};
 }
 
 document.getElementById("exportBtn").addEventListener("click", () => {
