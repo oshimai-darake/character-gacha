@@ -65,6 +65,62 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   #continueBtn:hover{transform:scale(1.04);}
   #continueBtn:active{transform:scale(.98);}
   .titleCaption{margin-top:14px; color:#8a97a5; font-size:12.5px; letter-spacing:.12em;}
+  /* HOME */
+  .homeTop{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px;}
+  .homeTop .logo{width:148px; height:auto;}
+  .creditPill{position:relative; width:172px; height:47px; flex:none; cursor:pointer; border:none; background:none; padding:0;}
+  .creditPill img.bg{position:absolute; inset:0; width:100%; height:100%;}
+  .creditPill .gem{position:absolute; left:16px; top:50%; transform:translateY(-50%); width:24px; height:24px;}
+  .creditPill .num{position:absolute; left:48px; right:38px; top:50%; transform:translateY(-50%); text-align:left; font-weight:bold; font-size:17px; color:#33506e;}
+  .creditPill .plus{position:absolute; right:13px; top:50%; transform:translateY(-52%); font-size:19px; color:#7c8ea3; font-weight:bold;}
+  .homeHead{margin-top:16px; display:flex; align-items:baseline; gap:6px;}
+  .homeHead .bar{width:5px; height:30px; border-radius:3px; background:linear-gradient(180deg,#8be0ff,#f28bbd); align-self:center;}
+  .homeHead h2{font-size:30px; letter-spacing:.28em; color:#2e4a6b; margin:0; border:none; padding:0;}
+  .homeDate{color:#8a97a5; font-size:13px; letter-spacing:.14em; margin-top:2px;}
+  .bannerWrap{position:relative; margin-top:14px; border-radius:20px; overflow:hidden; box-shadow:0 10px 28px rgba(70,110,170,.28);}
+  .bannerWrap img.banner{width:100%; display:block;}
+  .bannerText{position:absolute; right:5%; top:50%; transform:translateY(-50%); text-align:left; color:#fff; text-shadow:0 2px 10px rgba(10,30,80,.55);}
+  .themeTag{display:inline-block; background:rgba(255,255,255,.92); color:#33506e; font-size:12px; font-weight:bold; letter-spacing:.18em; padding:4px 14px 4px 18px; transform:skewX(-14deg);}
+  .themeTag span{display:inline-block; transform:skewX(14deg);}
+  .themeTitle{font-size:clamp(19px,5.6vw,30px); font-weight:bold; letter-spacing:.06em; margin-top:8px;}
+  .themeChips{margin-top:8px; display:flex; gap:6px;}
+  .themeChips span{background:rgba(255,255,255,.88); color:#33506e; font-size:12.5px; font-weight:bold; border-radius:999px; padding:3px 14px;}
+  .dots{display:flex; gap:7px; justify-content:center; margin-top:10px;}
+  .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
+  .dots i.on{background:#38b6d9;}
+  .createBtn{position:relative; display:block; width:100%; height:74px; margin-top:14px; border:none; background:none; cursor:pointer; padding:0;}
+  .createBtn img.bg{position:absolute; inset:0; width:100%; height:100%;}
+  .createBtn .in{position:relative; display:flex; align-items:center; justify-content:center; gap:12px; height:100%; color:#fff; font-size:21px; font-weight:bold; letter-spacing:.22em; text-shadow:0 1px 6px rgba(20,90,130,.5);}
+  .createBtn .in img{width:30px; height:30px;}
+  .createBtn .in .chev{position:absolute; right:20px; width:16px; height:26px;}
+  .progCard{background:linear-gradient(180deg,#ffffff,#f2f8fb); border:1px solid var(--line); border-radius:18px; padding:16px 18px; margin-top:16px; box-shadow:0 4px 18px rgba(120,140,170,.10);}
+  .progRow{display:flex; align-items:center; gap:12px;}
+  .progRow img.ic{width:42px; height:42px;}
+  .progRow .ttl{font-weight:bold; color:#33506e; font-size:16.5px;}
+  .progRow .cnt{margin-left:auto; display:flex; align-items:center; gap:7px; color:#5a718c; font-size:14.5px;}
+  .progRow .cnt img{width:26px; height:26px;}
+  .progRow .cnt b{font-size:17px; color:#33506e;}
+  .pbar{position:relative; margin-top:12px;}
+  .pbar img{width:100%; display:block;}
+  .pbar img.fillImg{position:absolute; inset:0;}
+  .missionHead{display:flex; align-items:center; gap:8px; margin-top:24px;}
+  .missionHead img{width:22px; height:22px;}
+  .missionHead .t{letter-spacing:.24em; font-weight:bold; color:#5a718c; font-size:14.5px;}
+  .missionHead img.div{flex:1; height:14px; object-fit:cover; opacity:.8;}
+  .mission{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:16px; padding:13px 16px; margin-top:12px; cursor:pointer; box-shadow:0 4px 14px rgba(120,140,170,.08); font-family:inherit;}
+  .mission img.ic{width:38px; height:38px; flex:none;}
+  .mission .tx{font-size:15.5px; font-weight:bold; color:#33506e;}
+  .mission .rw{margin-left:auto; display:flex; align-items:center; gap:5px; background:#f2f7fa; border-radius:999px; padding:5px 12px; color:#33506e; font-weight:bold; font-size:14px; flex:none;}
+  .mission .rw img{width:19px; height:19px;}
+  .mission .chev{width:11px; height:18px; flex:none;}
+  .tabNav{position:fixed; left:50%; transform:translateX(-50%); bottom:10px; width:min(94vw,430px); height:86px; z-index:40;}
+  .tabNav img.bg{position:absolute; inset:0; width:100%; height:100%;}
+  .tabNav .items{position:relative; display:flex; height:100%;}
+  .tabNav button{flex:1; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-family:inherit;}
+  .tabNav button img{width:30px; height:30px;}
+  .tabNav button span{font-size:11.5px; font-weight:bold; color:#7c8ea3; letter-spacing:.08em;}
+  .tabNav button.on span{color:#2f9fd8;}
+  body{padding-bottom:112px;}
 </style>
 </head>
 <body>
@@ -92,10 +148,60 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </div>
 <div class="wrap">
 <header>
-<span class="badge">β版・先行公開</span>
-<img src="assets/title.png" alt="tell me, 01" style="width:min(72vw,360px); height:auto; margin-top:10px; display:block; margin-left:auto; margin-right:auto;">
 <h1 style="position:absolute; left:-9999px;">tell me, 01</h1>
-<p class="tagline">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
+<div class="homeTop">
+<img class="logo" src="assets/title.png" alt="tell me, 01">
+<button class="creditPill" id="creditPill" type="button" aria-label="クレジット（財布へ）">
+<img class="bg" src="assets/pill.png" alt="">
+<img class="gem" src="assets/icon_gem.png" alt="">
+<span class="num" id="homeCredits">0</span>
+<span class="plus">＋</span>
+</button>
+</div>
+<div class="homeHead"><div class="bar"></div><h2>HOME</h2></div>
+<p class="homeDate" id="homeDate"></p>
+<div class="bannerWrap">
+<img class="banner" src="assets/banner.jpg" alt="今回のお題のイラスト">
+<div class="bannerText">
+<span class="themeTag"><span>今回のお題</span></span>
+<div class="themeTitle">星降る夜の約束</div>
+<div class="themeChips"><span>星</span><span>青</span><span>願い</span></div>
+</div>
+</div>
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<button class="createBtn" id="createBtn" type="button">
+<img class="bg" src="assets/btn_cyan.png" alt="">
+<span class="in"><img src="assets/icon_sparkle.png" alt="">イラストをつくる<img class="chev" src="assets/icon_chevron.png" alt=""></span>
+</button>
+<div class="progCard">
+<div class="progRow">
+<img class="ic" src="assets/icon_headphones.png" alt="">
+<span class="ttl">楽曲解放まで</span>
+<span class="cnt"><img src="assets/icon_cards.png" alt="">カード <b><span id="cardCount">0</span> / 5</b></span>
+</div>
+<div class="pbar">
+<img src="assets/progress_track.png" alt="">
+<img class="fillImg" id="progFill" src="assets/progress.png" alt="" style="clip-path:inset(0 100% 0 0);">
+</div>
+<p class="muted" style="font-size:12px; margin-top:8px;">カードを集めると曲が解放されます（ガチャは準備中）。</p>
+</div>
+<div class="missionHead">
+<img src="assets/icon_sparkle.png" alt="">
+<span class="t">TODAY'S MISSION</span>
+<img class="div" src="assets/divider.png" alt="">
+</div>
+<button class="mission" id="missionScore" type="button">
+<img class="ic" src="assets/icon_upload.png" alt="">
+<span class="tx">今日の画像10枚をAIに採点してもらう</span>
+<span class="rw"><img src="assets/icon_gem.png" alt="">最大350</span>
+<img class="chev" src="assets/icon_chevron.png" alt="">
+</button>
+<button class="mission" id="missionCode" type="button">
+<img class="ic" src="assets/icon_cards.png" alt="">
+<span class="tx">コードを入力してクレジットを受け取る</span>
+<img class="chev" src="assets/icon_chevron.png" alt="">
+</button>
+<p class="tagline" style="margin-top:18px;">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
 </header>
 
 <section>
@@ -108,7 +214,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </ol>
 </section>
 
-<section>
+<section id="walletSection">
 <h2>あなたの財布</h2>
 <div class="wallet">
 <div class="box"><div class="num" id="credits">0</div><div class="label">クレジット</div></div>
@@ -123,7 +229,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <p class="msg" id="redeemMsg"></p>
 </section>
 
-<section>
+<section id="promptSection">
 <h2>採点用プロンプト</h2>
 <p>全文をコピーして、内を埋めて、画像10枚と一緒に自分のAIへ送ってください。</p>
 <p style="margin:8px 0;" class="muted">採点の内訳：基礎点（1枚10点・最大100）＋芸術スコア（個別評価 最大200＋セットボーナス 最大50）＝ <strong>1日最大350クレジット</strong></p>
@@ -140,7 +246,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </table>
 </section>
 
-<section>
+<section id="gachaSection">
 <h2>ガチャ</h2>
 <div class="soon">
 <div class="big">準備中</div>
@@ -149,7 +255,15 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </div>
 </section>
 
-<section>
+<section id="cardSection">
+<h2>カード</h2>
+<div class="soon">
+<div class="big">まだカードがありません</div>
+<p>ガチャで集めたカードは、ここに並びます。<br>ラインナップは準備中です。</p>
+</div>
+</section>
+
+<section id="songSection">
 <h2>解放される曲</h2>
 <div class="soon">
 <div class="lock">🔒</div>
@@ -178,6 +292,15 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </section>
 
 <footer>tell me, 01 β版</footer>
+<nav class="tabNav" aria-label="メインメニュー">
+<img class="bg" src="assets/tabbar.png" alt="">
+<div class="items">
+<button type="button" class="on" data-go="top"><img src="assets/icon_home.png" alt=""><span>ホーム</span></button>
+<button type="button" data-go="gachaSection"><img src="assets/icon_capsule.png" alt=""><span>ガチャ</span></button>
+<button type="button" data-go="cardSection"><img src="assets/icon_cards.png" alt=""><span>カード</span></button>
+<button type="button" data-go="songSection"><img src="assets/icon_headphones.png" alt=""><span>楽曲</span></button>
+</div>
+</nav>
 </div>
 
 <script>
@@ -234,9 +357,32 @@ function render(){
 document.getElementById("credits").textContent = state.credits;
 document.getElementById("totalEarned").textContent = state.totalEarned;
 document.getElementById("redeemCount").textContent = state.usedCodes.length;
+document.getElementById("homeCredits").textContent = state.credits;
 }
 document.getElementById("promptText").value = PROMPT_TEXT;
 render();
+
+(function(){
+const now = new Date();
+const w = ["日","月","火","水","木","金","土"][now.getDay()];
+const pad = n => String(n).padStart(2, "0");
+document.getElementById("homeDate").textContent = now.getFullYear() + "." + pad(now.getMonth()+1) + "." + pad(now.getDate()) + "（" + w + "）";
+const go = id => {
+  if (id === "top"){ window.scrollTo({top:0, behavior:"smooth"}); return; }
+  document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
+};
+document.getElementById("creditPill").addEventListener("click", () => go("walletSection"));
+document.getElementById("createBtn").addEventListener("click", () => go("promptSection"));
+document.getElementById("missionScore").addEventListener("click", () => go("promptSection"));
+document.getElementById("missionCode").addEventListener("click", () => go("walletSection"));
+document.querySelectorAll(".tabNav button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tabNav button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    go(b.dataset.go);
+  });
+});
+})();
 
 function dayDiff(d){
 const now = new Date();
