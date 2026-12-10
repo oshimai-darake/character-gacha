@@ -15,7 +15,13 @@
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); background-attachment:fixed; color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:20px 14px 60px;}
-.wrap{max-width:680px; margin:0 auto;}
+.wrap{max-width:680px; margin:0 auto; position:relative; z-index:1;}
+#bgTri{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
+#bgTri .fall{position:absolute; top:-40px; animation-name:triFall; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform;}
+#bgTri .sway{display:block; animation-name:triSway; animation-timing-function:ease-in-out; animation-iteration-count:infinite; animation-direction:alternate; will-change:transform;}
+@keyframes triFall{from{transform:translateY(-6vh);} to{transform:translateY(112vh);}}
+@keyframes triSway{from{transform:translateX(-16px) rotate(-14deg);} to{transform:translateX(16px) rotate(14deg);}}
+@media (prefers-reduced-motion: reduce){#bgTri{display:none;}}
 header{text-align:center; padding:26px 10px 8px;}
 .badge{display:inline-block; border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:2px 14px; font-size:13px; letter-spacing:.15em;}
 h1{font-size:32px; margin:12px 0 6px; letter-spacing:.05em;}
@@ -83,7 +89,13 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .homeDate{color:#8a97a5; font-size:13px; letter-spacing:.22em; margin-top:5px;}
   .bannerWrap{position:relative; margin-top:18px; border-radius:22px; overflow:hidden; box-shadow:0 10px 28px rgba(70,110,170,.28);}
   .bannerWrap img.banner{width:100%; display:block;}
-  .bannerText{position:absolute; right:5%; top:50%; transform:translateY(-50%); text-align:left; color:#fff; text-shadow:0 2px 10px rgba(10,30,80,.55);}
+  .bannerWrap::before{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.05) 26%,transparent 45%);}
+  .bannerWrap::after{content:""; position:absolute; inset:-20% -60%; z-index:1; pointer-events:none;
+    background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.30) 47%,rgba(255,255,255,.08) 53%,transparent 62%);
+    transform:translateX(-55%); animation:bannerGloss 7.5s ease-in-out infinite;}
+  @keyframes bannerGloss{0%,55%{transform:translateX(-55%);} 85%,100%{transform:translateX(55%);}}
+  .bannerText{position:absolute; z-index:2; right:5%; top:50%; transform:translateY(-50%); text-align:left; color:#fff; text-shadow:0 2px 10px rgba(10,30,80,.55);}
   .themeTag{display:inline-block; background:rgba(255,255,255,.92); color:#33506e; font-size:12px; font-weight:bold; letter-spacing:.18em; padding:4px 14px 4px 18px; transform:skewX(-14deg);}
   .themeTag span{display:inline-block; transform:skewX(14deg);}
   .themeTitle{font-size:clamp(19px,5.6vw,30px); font-weight:bold; letter-spacing:.12em; margin-top:10px;}
@@ -131,6 +143,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </style>
 </head>
 <body>
+<div id="bgTri" aria-hidden="true"></div>
 <div id="titleScreen" role="dialog" aria-label="タイトル画面">
   <div id="triField"></div>
   <div class="titleInner">
@@ -169,14 +182,14 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="homeHead"><div class="bar"></div><h2>HOME</h2></div>
 <p class="homeDate" id="homeDate"></p>
 <div class="bannerWrap">
-<img class="banner" src="assets/banner.jpg" alt="今回のお題のイラスト">
+<img class="banner" id="bannerImg" src="assets/banner.jpg" alt="今日のお題のイラスト">
 <div class="bannerText">
-<span class="themeTag"><span>今回のお題</span></span>
-<div class="themeTitle">星降る夜の約束</div>
-<div class="themeChips"><span>星</span><span>青</span><span>願い</span></div>
+<span class="themeTag"><span>今日のお題</span></span>
+<div class="themeTitle" id="themeTitle">星降る夜の約束</div>
+<div class="themeChips" id="themeChips"><span>星</span><span>青</span><span>願い</span></div>
 </div>
 </div>
-<div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="dots" id="bannerDots"></div>
 <button class="createBtn" id="createBtn" type="button">
 <img class="bg" src="assets/btn_cyan.png" alt="">
 <span class="in"><img src="assets/icon_sparkle.png" alt="">イラストをつくる<img class="chev" src="assets/icon_chevron.png" alt=""></span>
@@ -375,6 +388,46 @@ const now = new Date();
 const w = ["日","月","火","水","木","金","土"][now.getDay()];
 const pad = n => String(n).padStart(2, "0");
 document.getElementById("homeDate").textContent = now.getFullYear() + "." + pad(now.getMonth()+1) + "." + pad(now.getDate()) + "（" + w + "）";
+/* 今日のお題（日替わり） */
+const THEMES=[
+  {img:'assets/theme1.jpg', title:'雪降る駅のホーム', chips:['雪','青','待つ']},
+  {img:'assets/theme2.jpg', title:'海辺カフェの夕暮れ', chips:['海','夕','泡']},
+  {img:'assets/theme3.jpg', title:'翡翠の池のほとり', chips:['緑','池','静けさ']},
+  {img:'assets/theme4.jpg', title:'窓辺の図書室', chips:['青','本','月']},
+  {img:'assets/theme5.jpg', title:'紫の劇場', chips:['紫','舞台','光']},
+  {img:'assets/theme6.jpg', title:'灰色の教室', chips:['灰','窓','放課後']},
+  {img:'assets/theme7.jpg', title:'桜色の湖', chips:['桜','桃','朝']},
+  {img:'assets/theme8.jpg', title:'夕焼けの屋上', chips:['橙','空','笑顔']}
+];
+const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+const themeIdx=((dayNum%THEMES.length)+THEMES.length)%THEMES.length;
+const th=THEMES[themeIdx];
+const bannerImg=document.getElementById('bannerImg');
+bannerImg.src=th.img; bannerImg.alt='今日のお題「'+th.title+'」のイラスト';
+document.getElementById('themeTitle').textContent=th.title;
+document.getElementById('themeChips').innerHTML=th.chips.map(c=>'<span>'+c+'</span>').join('');
+document.getElementById('bannerDots').innerHTML=THEMES.map((_,i)=>'<i'+(i===themeIdx?' class="on"':'')+'></i>').join('');
+/* 背景：虹色の三角がふよふよ落下 */
+const bgTri=document.getElementById('bgTri');
+const triColors=['#ff9db0','#ffb37a','#ffe27a','#a8e6a1','#8fd8f2','#9db8ff','#c9a7eb'];
+for(let i=0;i<24;i++){
+  const size=10+Math.random()*22;
+  const fall=document.createElement('span'); fall.className='fall';
+  fall.style.left=(Math.random()*100)+'%';
+  fall.style.animationDuration=(26+Math.random()*30)+'s';
+  fall.style.animationDelay=(-Math.random()*40)+'s';
+  const sway=document.createElement('span'); sway.className='sway';
+  sway.style.width=size+'px'; sway.style.height=(size*(0.7+Math.random()*0.7))+'px';
+  const c1=triColors[Math.floor(Math.random()*triColors.length)];
+  const c2=triColors[Math.floor(Math.random()*triColors.length)];
+  sway.style.background='linear-gradient(135deg,'+c1+','+c2+')';
+  sway.style.opacity=(0.32+Math.random()*0.3).toFixed(2);
+  sway.style.clipPath='polygon('+(20+Math.random()*60).toFixed(0)+'% 0%, '+(Math.random()*45).toFixed(0)+'% 100%, '+(55+Math.random()*45).toFixed(0)+'% 100%)';
+  sway.style.animationDuration=(2.6+Math.random()*2.6)+'s';
+  sway.style.animationDelay=(-Math.random()*3)+'s';
+  fall.appendChild(sway);
+  bgTri.appendChild(fall);
+}
 const go = id => {
   if (id === "top"){ window.scrollTo({top:0, behavior:"smooth"}); return; }
   document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
