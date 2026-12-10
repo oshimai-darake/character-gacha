@@ -98,9 +98,17 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .bannerText{position:absolute; z-index:2; right:5%; top:50%; transform:translateY(-50%); text-align:left; color:#fff; text-shadow:0 2px 10px rgba(10,30,80,.55);}
   .themeTag{display:inline-block; background:rgba(255,255,255,.92); color:#33506e; font-size:12px; font-weight:bold; letter-spacing:.18em; padding:4px 14px 4px 18px; transform:skewX(-14deg);}
   .themeTag span{display:inline-block; transform:skewX(14deg);}
-  .themeTitle{font-size:clamp(19px,5.6vw,30px); font-weight:bold; letter-spacing:.12em; margin-top:10px;}
-  .themeChips{margin-top:10px; display:flex; gap:7px;}
-  .themeChips span{background:rgba(255,255,255,.88); color:#33506e; font-size:12.5px; font-weight:bold; border-radius:999px; padding:3px 14px;}
+  .themeTitle{font-size:clamp(17px,4.9vw,26px); font-weight:bold; letter-spacing:.08em; margin-top:10px; white-space:nowrap;}
+  .odaiWins{margin-top:12px; display:flex; flex-direction:column; align-items:flex-start;}
+  .odaiWin{transform:skewX(-16deg); padding:5px 22px 5px 18px; margin-top:-3px; box-shadow:0 3px 10px rgba(10,30,80,.25); backdrop-filter:blur(2px);}
+  .odaiWin:first-child{margin-top:0;}
+  .odaiWin:nth-child(2){margin-left:26px;}
+  .odaiWin:nth-child(3){margin-left:52px;}
+  .odaiWin.w{background:rgba(255,255,255,.92); color:#27405e;}
+  .odaiWin.n{background:rgba(24,48,96,.88); color:#fff;}
+  .odaiWin .in{display:flex; align-items:baseline; gap:9px; transform:skewX(16deg); text-shadow:none; white-space:nowrap;}
+  .odaiWin .cat{font-size:10.5px; font-weight:bold; letter-spacing:.14em; opacity:.65;}
+  .odaiWin .word{font-size:15.5px; font-weight:bold; letter-spacing:.1em;}
   .dots{display:flex; gap:7px; justify-content:center; margin-top:13px;}
   .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
   .dots i.on{background:#38b6d9;}
@@ -186,7 +194,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="bannerText">
 <span class="themeTag"><span>今日のお題</span></span>
 <div class="themeTitle" id="themeTitle">星降る夜の約束</div>
-<div class="themeChips" id="themeChips"><span>星</span><span>青</span><span>願い</span></div>
+<div class="odaiWins" id="odaiWins"></div>
 </div>
 </div>
 <div class="dots" id="bannerDots"></div>
@@ -403,10 +411,22 @@ const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())
 const themeIdx=((dayNum%THEMES.length)+THEMES.length)%THEMES.length;
 const th=THEMES[themeIdx];
 const bannerImg=document.getElementById('bannerImg');
-bannerImg.src=th.img; bannerImg.alt='今日のお題「'+th.title+'」のイラスト';
-document.getElementById('themeTitle').textContent=th.title;
-document.getElementById('themeChips').innerHTML=th.chips.map(c=>'<span>'+c+'</span>').join('');
+bannerImg.src=th.img; bannerImg.alt='今日のお題のイラスト';
 document.getElementById('bannerDots').innerHTML=THEMES.map((_,i)=>'<i'+(i===themeIdx?' class="on"':'')+'></i>').join('');
+/* お題3つ（服・テーマ・構図視点）：日付シードでその日固定 */
+const ODAI={
+  '服':['赤色','青色','黄色','緑色','紫色','桃色','白色','黒色','金色','銀色','チェック柄','水玉模様','縞模様','花柄','星柄','幾何学柄','レース柄','唐草模様','ゴシック系','ロリータ系','和風','中華風','軍服風','ストリート系','レトロ系','近未来系','ベル袖','提灯袖','肩出し','高襟','セーラー襟','ケープ付き','Aライン','人魚型','段々スカート','フリル服','大きめ上着'],
+  'テーマ':['喜び','悲しみ','怒り','不安','恋心','憧れ','眠気','驚き','走る','踊る','振り返る','手を伸ばす','花摘み','読書','傘を差す','空を見上げる','りんご','いちご','桃','ぶどう','レモン','さくらんぼ','ひまわり','桜','薔薇','藤','紫陽花','彼岸花','星空','惑星','月面','流星群','銀河','宇宙船','春','夏','秋','冬','雨の駅','洋館','喫茶店','図書館','温室','時計塔','廃墟','遊園地','水族館'],
+  '構図視点':['中央配置','左端配置','右端配置','顔アップ','胸上構図','腰上構図','全身構図','背景広め','大胆な切抜き','斜め配置','奥行き構図','手前に小物','窓枠構図','髪を広げる','影絵風構図','左右対称','非対称構図','円形背景','三層構図','余白多め','正面視点','斜め正面','横顔','真横視点','後ろ姿','肩越し視点','俯瞰','真上視点','斜め俯瞰','あおり','地面視点','斜めあおり','目線の高さ','遠景視点','近距離視点','鏡越し視点','窓越し視点','物陰から見る','肩越しの景色','主観視点']
+};
+let seed=dayNum*2654435761>>>0;
+const rand=()=>{seed=(seed*1664525+1013904223)>>>0; return seed/4294967296;};
+const odaiCats=Object.keys(ODAI);
+const odaiPick=odaiCats.map(cat=>({cat:cat, word:ODAI[cat][Math.floor(rand()*ODAI[cat].length)]}));
+document.getElementById('themeTitle').textContent=odaiPick.map(o=>o.word).join(' × ');
+document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
+  '<div class="odaiWin '+(i===1?'n':'w')+'"><span class="in"><span class="cat">'+o.cat+'</span><span class="word">'+o.word+'</span></span></div>'
+).join('');
 /* 背景：虹色の三角がふよふよ落下 */
 const bgTri=document.getElementById('bgTri');
 const triColors=['#ff9db0','#ffb37a','#ffe27a','#a8e6a1','#8fd8f2','#9db8ff','#c9a7eb'];
