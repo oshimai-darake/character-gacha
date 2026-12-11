@@ -793,6 +793,7 @@ document.getElementById("ratesBar").addEventListener("click", ()=>{
 function setGachaMode(mode){
   gachaMode=mode;
   document.getElementById("gachaKv").src = mode==="pickup" ? "assets/gacha_kv_particle.jpg" : "assets/gacha_kv_group.jpg";
+  document.getElementById("gachaKv").style.objectPosition = mode==="pickup" ? "center 32%" : "center 8%";
   document.getElementById("gachaSsr").style.display = mode==="pickup" ? "block" : "none";
   document.getElementById("pickupName").textContent = mode==="pickup" ? "ぱ〜てくる ピックアップ中！" : "常設ガチャ";
   document.getElementById("tabPickup").classList.toggle("inactive", mode!=="pickup");
