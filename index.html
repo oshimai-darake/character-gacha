@@ -117,10 +117,11 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .slideCard{aspect-ratio:1240/660; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:16px; box-sizing:border-box; user-select:none; -webkit-user-select:none;}
   .slideCard .ttl{font-family:'Shippori Mincho','Hiragino Mincho ProN',serif; font-size:clamp(17px,4.8vw,24px); font-weight:500; letter-spacing:.16em;}
   .slideCard .sub{font-size:12.5px; letter-spacing:.08em; opacity:.75;}
-  .slideTutorial{background:linear-gradient(160deg,#fdfdff,#eef6fb); color:#33506e;}
-  .prism{width:74px; height:64px; clip-path:polygon(50% 0,100% 100%,0 100%);
-    background:linear-gradient(115deg,#ff9db0 0%,#ffb37a 18%,#ffe27a 36%,#a8e6a1 54%,#8fd8f2 72%,#9db8ff 88%,#c9a7eb 100%);
-    filter:drop-shadow(0 6px 14px rgba(120,150,200,.45));}
+  .slideTutorial{position:relative; overflow:hidden; background:linear-gradient(160deg,#fdfdff,#eef6fb); color:#33506e;}
+  .slideTutorial .ttl,.slideTutorial .sub{position:relative; z-index:1;}
+  .tutorialTris{position:absolute; inset:0; pointer-events:none;}
+  .tutorialTris i{position:absolute; display:block; animation:triSway ease-in-out infinite alternate;}
+  @media (prefers-reduced-motion: reduce){ .tutorialTris i{animation:none;} }
   .slideSave{background:linear-gradient(150deg,#2f7fd0,#1d4f96); color:#fff;}
   .slideBonus{background:linear-gradient(160deg,#fff8fd,#eef6fb); color:#33506e;}
   .bonusIcons{display:flex; gap:10px; justify-content:center;}
@@ -232,7 +233,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </div>
 </div></div>
 <div class="slide"><div class="slideCard slideTutorial" id="slideTutorial">
-<div class="prism"></div>
+<div class="tutorialTris" id="tutorialTris"></div>
 <div class="ttl">チュートリアルをやり直す</div>
 <div class="sub">タップであそびかたへ</div>
 </div></div>
@@ -601,6 +602,26 @@ document.getElementById('themeTitle').textContent=TITLE_OVERRIDES[todayKey]||oda
 document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
   '<div class="odaiWin '+(i===1?'n':'w')+'"><span class="in"><span class="cat">'+o.cat+'</span><span class="word">'+o.word+'</span></span></div>'
 ).join('');
+/* チュートリアル背景：ふよふよする色んな三角 */
+(function(){
+  const box=document.getElementById('tutorialTris');
+  const colors=['#ff9db0','#ffb37a','#ffe27a','#a8e6a1','#8fd8f2','#9db8ff','#c9a7eb'];
+  for(let i=0;i<20;i++){
+    const t=document.createElement('i');
+    const size=10+Math.random()*30;
+    t.style.width=size+'px'; t.style.height=size*(0.7+Math.random()*0.7)+'px';
+    t.style.left=(Math.random()*96)+'%'; t.style.top=(Math.random()*88)+'%';
+    const ax=20+Math.random()*60, bx=Math.random()*40, cx=60+Math.random()*40;
+    t.style.clipPath='polygon('+ax+'% 0,'+cx+'% 100%,'+bx+'% 100%)';
+    const c1=colors[Math.floor(Math.random()*colors.length)];
+    const c2=colors[Math.floor(Math.random()*colors.length)];
+    t.style.background='linear-gradient('+(Math.random()*180)+'deg,'+c1+','+c2+')';
+    t.style.opacity=(0.35+Math.random()*0.4).toFixed(2);
+    t.style.animationDuration=(2.4+Math.random()*2.6)+'s';
+    t.style.animationDelay=(-Math.random()*3)+'s';
+    box.appendChild(t);
+  }
+})();
 /* バナーカルーセル：お題／チュートリアル／セーブ／ログインボーナス */
 (function(){
   const track=document.getElementById('carouselTrack');
