@@ -252,7 +252,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <h2>あそびかた</h2>
 <ol class="steps">
 <li>その日にAIで画像を<strong>10枚</strong>生成する（pixAIなど、ツールは自由）</li>
-<li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す</li>
+<li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す（10枚を1枚にまとめた加工画像でもOK）</li>
 <li>AIが出してくれた<strong>コード</strong>を、このページに入力するとクレジットが貯まる（1日1回まで）</li>
 <li>クレジットでガチャを回してキャラを集める（1回100クレジット）。特定の組み合わせが揃うと、曲が解放される（解放条件は準備中）</li>
 </ol>
@@ -275,7 +275,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 <section id="promptSection">
 <h2>採点用プロンプト</h2>
-<p>全文をコピーして、内を埋めて、画像10枚と一緒に自分のAIへ送ってください。</p>
+<p>全文をコピーして、内を埋めて、画像10枚（または10枚を1枚にまとめた加工画像）と一緒に自分のAIへ送ってください。</p>
 <p style="margin:8px 0;" class="muted">採点の内訳：基礎点（1枚10点・最大100）＋芸術スコア（個別評価 最大200＋セットボーナス 最大50）＝ <strong>1日最大350クレジット</strong></p>
 <textarea id="promptText" readonly></textarea>
 <button class="sub" id="copyBtn">プロンプトをコピーする</button>
@@ -352,6 +352,9 @@ const PROMPT_TEXT = `あなたは画像採点AIです。これから渡す画像
 
 （例：2026-12-09）
 10枚（足りない場合は実際の枚数）
+
+## 画像の渡し方について
+10枚を1枚に加工してまとめた画像（グリッド状のまとめ画像）で渡された場合は、その中の1コマを「画像1枚」として数え、コマごとに個別評価してください。基礎点・セットボーナスの扱いも10枚で渡された場合と同じです。まとめ画像自体のレイアウトや余白、コマ同士の境界は採点対象にしません。コマ数が10未満の場合は実際の枚数で採点し、セットボーナスは付けません。コマの区切りが判別できない場合は、推測で補わず、その旨を伝えて採点を中止してください。
 
 ## 採点ルール
 1. 基礎点：画像1枚につき10点（10枚で100点満点）。
@@ -634,7 +637,7 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
 const msg = document.getElementById("copyMsg");
 try{
 await navigator.clipboard.writeText(PROMPT_TEXT);
-msg.textContent = "コピーしました。自分のAIに、画像10枚と一緒に貼ってください。";
+msg.textContent = "コピーしました。自分のAIに、画像10枚（またはまとめ画像1枚）と一緒に貼ってください。";
 msg.className = "msg ok";
 }catch(e){
 const ta = document.getElementById("promptText");
