@@ -237,6 +237,9 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   textarea{height:72px;}
   details.fold{padding:9px 14px; margin-top:10px;}
   #collectionGrid{width:min(100%, calc((100dvh - 310px) / 1.5)); margin-left:auto; margin-right:auto;}
+  .promptBlock{display:block; width:100%; text-align:left; background:#2e3444; color:#cfe3f5; border:none; border-radius:10px; padding:10px 14px; margin-top:8px; cursor:pointer; font-family:ui-monospace,Menlo,monospace; font-size:12px; line-height:1.5;}
+  .promptBlock .prev{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.85;}
+  .promptBlock .hint{display:block; color:#8be0ff; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:12.5px; margin-top:3px;}
 </style>
 </head>
 <body>
@@ -354,26 +357,16 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </details>
 
 <section id="walletSection">
-<h2>あなたの財布</h2>
-<div class="wallet">
-<div class="box"><div class="num" id="credits">0</div><div class="label">クレジット</div></div>
-<div class="box"><div class="num" id="totalEarned">0</div><div class="label">今までの獲得合計</div></div>
-<div class="box"><div class="num" id="redeemCount">0</div><div class="label">コード受付回数</div></div>
-</div>
-<p class="muted" style="margin-top:10px; font-size:12.5px;">データはこのブラウザの中にだけ保存されます。別の端末・ブラウザでは引き継がれません。</p>
-
-<label class="f" for="codeInput">AIから受け取ったコード</label>
+<label class="f" for="codeInput" style="margin-top:0;">AIから受け取ったコード</label>
 <input type="text" id="codeInput" placeholder="CG1-20261209-100-187-287-96" autocomplete="off" spellcheck="false">
 <button id="redeemBtn">コードを受け付ける</button>
 <p class="msg" id="redeemMsg"></p>
 </section>
 
 <section id="promptSection">
-<h2>採点用プロンプト</h2>
-<p>全文をコピーして、内を埋めて、画像10枚（または10枚を1枚にまとめた加工画像）と一緒に自分のAIへ送ってください。</p>
-<p style="margin:8px 0;" class="muted">採点の内訳：基礎点（1枚10点・最大100）＋芸術スコア（個別評価 最大200＋セットボーナス 最大50）＝ <strong>1日最大350クレジット</strong></p>
-<textarea id="promptText" readonly></textarea>
-<button class="sub" id="copyBtn">プロンプトをコピーする</button>
+<h2>AIにコードを出させるプロンプト</h2>
+<p class="muted" style="font-size:12.5px;">タップでコピーして、画像10枚（またはまとめ画像1枚）と一緒に自分のAIへ送ってください。1日最大350クレジット。</p>
+<button class="promptBlock" id="promptBlock" type="button"><span class="prev">あなたは画像採点AIです。これから渡す画像を、以下のルールで厳密に採点してください。…</span><span class="hint">タップでプロンプトをコピー</span></button>
 <p class="msg" id="copyMsg"></p>
 <details class="fold" style="margin-top:8px; padding:8px 12px;">
 <summary>採点の内訳</summary>
@@ -388,27 +381,28 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </details>
 </section>
 
-<details class="fold" id="dataFold">
-<summary>セーブデータ・データについて</summary>
-<div id="dataSection">
-<p class="muted">財布と受付記録はこのブラウザ内に保存されます。別の端末やブラウザへ引っ越すときは、下の「セーブデータ」でコピー＆ペーストできます。</p>
+
+</div>
+
+<div class="page" id="page-save">
+<h2 class="pageTitle">セーブ</h2>
+<section id="dataSection">
+<p class="muted">セーブデータがブラウザから消えたら、タイトルでcontinueからログを貼ってね。</p>
 <p id="saveNotice" style="display:none; color:var(--ng); font-weight:bold;">このブラウザにセーブデータが見つかりませんでした。前に遊んだ時のセーブデータを持っている人は、下の「セーブデータ（読み込み）」の欄に貼り付けて「読み込む」を押してね。初めての人は、このまま上のコード受付から遊べます。</p>
 
-<label class="f">セーブデータ（書き出し）</label>
-<button class="sub" id="exportBtn">セーブデータを表示する</button>
-<textarea id="exportText" readonly placeholder="ここにセーブデータが表示されます" style="margin-top:10px;"></textarea>
-<button class="sub" id="copySaveBtn">セーブデータをコピーする</button>
+<label class="f">今までのログ（セーブデータ）</label>
+<textarea id="exportText" readonly placeholder="ここにセーブデータが表示されます"></textarea>
+<button id="copySaveBtn">ログをコピーする</button>
 <p class="msg" id="exportMsg"></p>
 
-<label class="f">セーブデータ（読み込み）</label>
-<textarea id="importText" placeholder="引っ越し先で、セーブデータをここに貼り付けてください"></textarea>
-<button class="sub" id="importBtn">貼り付けたデータを読み込む</button>
+<label class="f">ログを貼って読み込む</label>
+<textarea id="importText" placeholder="前にコピーしたログをここに貼ってね"></textarea>
+<button class="sub" id="importBtn">貼り付けたログを読み込む</button>
 <p class="msg" id="importMsg"></p>
 
 <p class="muted" style="margin-top:14px;">消したいときは下のボタンから初期化できます（元に戻せません）。</p>
 <button class="sub" id="resetBtn">データを初期化する</button>
-</div>
-</details>
+</section>
 </div>
 
 <div class="page" id="page-gacha">
@@ -558,6 +552,10 @@ function showPage(name){
   if(mp) mp.classList.remove("open");
   window.scrollTo(0,0);
 }
+function openSave(){
+  document.getElementById("exportText").value = encodeSave();
+  showPage("save");
+}
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const BONUS_COLORS=["#ff8fa8","#ffb37a","#ffe27a","#a8e6a1","#8fd8f2","#9db8ff","#c9a7eb"];
 function renderBonus(){
@@ -572,9 +570,6 @@ function renderBonus(){
 }
 function render(){
 normalizeState(state);
-document.getElementById("credits").textContent = state.credits;
-document.getElementById("totalEarned").textContent = state.totalEarned;
-document.getElementById("redeemCount").textContent = state.usedCodes.length;
 document.getElementById("homeCredits").textContent = state.credits;
 const dc = distinctCards(), total = TOTAL_CARDS;
 document.getElementById("pityInfo").textContent = "（SSR以上まであと最大" + (PITY_LIMIT - state.pity) + "回）";
@@ -627,7 +622,6 @@ function pullGacha(times){
 }
 document.getElementById("pull1Btn").addEventListener("click", ()=>pullGacha(1));
 document.getElementById("pull10Btn").addEventListener("click", ()=>pullGacha(10));
-document.getElementById("promptText").value = PROMPT_TEXT;
 render();
 
 (function(){
@@ -740,9 +734,7 @@ document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
   });
   onTap('slideSave',async()=>{
     const ta=document.getElementById('exportText');
-    ta.value=encodeSave();
-    showPage('exchange');
-    document.getElementById('dataFold').open=true;
+    openSave();
     const msg=document.getElementById('exportMsg');
     try{
       await navigator.clipboard.writeText(ta.value);
@@ -804,23 +796,7 @@ menuPanel.querySelectorAll("[data-page]").forEach(b => {
 document.querySelectorAll(".tabNav button").forEach(b => {
   b.addEventListener("click", () => showPage(b.dataset.page));
 });
-document.getElementById("menuSave").addEventListener("click", async () => {
-  menuPanel.classList.remove("open");
-  const ta=document.getElementById("exportText");
-  ta.value=encodeSave();
-  showPage("exchange");
-  document.getElementById("dataFold").open=true;
-  const msg=document.getElementById("exportMsg");
-  try{
-    await navigator.clipboard.writeText(ta.value);
-    msg.textContent="セーブデータをコピーしました。引っ越し先のブラウザで読み込んでください。";
-    msg.className="msg ok";
-  }catch(e){
-    setTimeout(()=>{ ta.focus(); ta.select(); },150);
-    msg.textContent="表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。";
-    msg.className="msg ok";
-  }
-});
+document.getElementById("menuSave").addEventListener("click", () => { menuPanel.classList.remove("open"); openSave(); });
 })();
 
 function dayDiff(d){
@@ -867,16 +843,14 @@ msg.className = "msg ok";
 input.value = "";
 });
 
-document.getElementById("copyBtn").addEventListener("click", async () => {
+document.getElementById("promptBlock").addEventListener("click", async () => {
 const msg = document.getElementById("copyMsg");
 try{
 await navigator.clipboard.writeText(PROMPT_TEXT);
 msg.textContent = "コピーしました。自分のAIに、画像10枚（またはまとめ画像1枚）と一緒に貼ってください。";
 msg.className = "msg ok";
 }catch(e){
-const ta = document.getElementById("promptText");
-ta.select();
-msg.textContent = "自動コピーができなかったので、全選択しました。そのままコピーしてください。";
+msg.textContent = "自動コピーができなかったよ。もう一度タップしてみてね。";
 msg.className = "msg ng";
 }
 });
@@ -955,12 +929,7 @@ function decodeSave(text){
   return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount}};
 }
 
-document.getElementById("exportBtn").addEventListener("click", () => {
-  document.getElementById("exportText").value = encodeSave();
-  const msg = document.getElementById("exportMsg");
-  msg.textContent = "表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。";
-  msg.className = "msg ok";
-});
+
 document.getElementById("copySaveBtn").addEventListener("click", async () => {
   const ta = document.getElementById("exportText");
   const msg = document.getElementById("exportMsg");
@@ -1032,8 +1001,7 @@ document.getElementById("importBtn").addEventListener("click", () => {
     enterGame();
     if (!hasData()){
       setTimeout(() => {
-        showPage("exchange");
-        document.getElementById("dataFold").open = true;
+        openSave();
         document.getElementById("saveNotice").style.display = "block";
         document.getElementById("importText").focus({preventScroll:true});
       }, 700);
