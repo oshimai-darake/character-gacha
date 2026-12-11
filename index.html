@@ -329,6 +329,31 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .ratesBar{max-width:480px;}
   .pullImgBtns{max-width:480px; margin-left:auto; margin-right:auto;}
   .tutBanner{max-width:520px; margin-left:auto; margin-right:auto;}
+  .miniGame{margin-top:12px; text-align:left;}
+  .miniGame h3{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; margin:0 0 6px; color:#33506e; letter-spacing:.08em;}
+  .miniDiffs{display:flex; gap:6px;}
+  .miniDiffs button{flex:1; margin:0; padding:9px 2px; border-radius:10px; border:1px solid var(--line); background:#fff; color:#33506e; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; cursor:pointer; font-size:13px;}
+  .miniDiffs button:hover{background:#eef6fb;}
+  #miniWindow{position:fixed; inset:0; z-index:215; display:none; align-items:center; justify-content:center; background:rgba(40,50,80,.45); padding:14px;}
+  #miniWindow.on{display:flex;}
+  #miniWindow .win{background:linear-gradient(180deg,#ffffff,#eef6fb); border-radius:20px; width:min(96vw,540px); max-height:88dvh; display:flex; flex-direction:column; padding:14px; box-shadow:0 18px 44px rgba(40,70,120,.35);}
+  #miniScroll{overflow-y:auto; margin-top:10px; -webkit-overflow-scrolling:touch;}
+  .miniBar{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; color:#33506e;}
+  .miniBar button{margin:0; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer;}
+  .msGrid{display:grid; gap:3px;}
+  .msCell{aspect-ratio:1; margin:0; padding:0; border:none; border-radius:5px; background:linear-gradient(145deg,#bfe0f2,#8fc3e4); cursor:pointer; font-size:13px; font-weight:bold; color:#33506e;}
+  .msCell.open{background:#f2f6fa; cursor:default;}
+  .msCell.boom{background:#ffd9d9;}
+  .msCell.n1{color:#2b6cb0;} .msCell.n2{color:#2f855a;} .msCell.n3{color:#c53030;} .msCell.n4{color:#553c9a;}
+  .memGrid{display:grid; gap:7px;}
+  .memCard{position:relative; aspect-ratio:2/3; margin:0; padding:0; border:none; border-radius:9px; overflow:hidden; background:linear-gradient(150deg,#a8d8f0,#f6c9e0); cursor:pointer;}
+  .memCard img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .25s;}
+  .memCard.up img{opacity:1;}
+  .memCard .memBack{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px; font-family:'Kiwi Maru',sans-serif;}
+  .memCard.done{outline:3px solid #ffd76e;}
+  .tapField{position:relative; height:46dvh; border-radius:14px; background:linear-gradient(180deg,#eaf5fc,#fdf0f6); overflow:hidden;}
+  .tapTarget{position:absolute; width:56px; height:56px; margin:0; padding:0; border:none; background:none; cursor:pointer; font-size:36px; animation:cardReveal .2s both;}
+  .tapTarget img{width:100%; height:100%; object-fit:contain; pointer-events:none;}
 </style>
 </head>
 <body>
@@ -377,6 +402,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <button type="button" data-page="gacha"><img src="assets/icon_capsule.png" alt="">ガチャ</button>
 <button type="button" data-page="playlist"><img src="assets/icon_headphones.png" alt="">プレイリスト</button>
 <button type="button" data-page="collection"><img src="assets/icon_cards.png" alt="">図鑑</button>
+<button type="button" data-page="minigame"><img src="assets/icon_sparkle.png" alt="">ミニゲーム</button>
 </nav>
 <img class="homeRule" src="assets/divider.png" alt="">
 <div class="page on" id="page-home">
@@ -533,6 +559,10 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <button class="zoomNav zoomNext" id="zoomNext" type="button" aria-label="次へ">›</button>
 <div class="zoomCount" id="zoomCount"></div>
 </div>
+<div id="miniWindow"><div class="win">
+<div class="winHead"><span class="winTitle" id="miniTitle">ミニゲーム</span><button class="winClose" id="miniClose" type="button" aria-label="閉じる">✕</button></div>
+<div id="miniScroll"><div id="miniArea"></div><p class="msg ok" id="miniMsg"></p></div>
+</div></div>
 <div id="gachaAnim"><img class="gem" src="assets/icon_gem.png" alt=""><div class="animTxt">ガチャ中…</div></div>
 </div>
 
@@ -545,6 +575,13 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 </div>
 
+<div class="page" id="page-minigame">
+<h2 class="pageTitle">ミニゲーム</h2>
+<p class="muted" id="miniInfo"></p>
+<div class="miniGame"><h3>マインスイーパー</h3><p class="muted">地雷を避けて全部掘ろう</p><div class="miniDiffs"><button type="button" data-mini="ms:easy">easy</button><button type="button" data-mini="ms:normal">normal</button><button type="button" data-mini="ms:hard">hard</button><button type="button" data-mini="ms:more">more</button></div></div>
+<div class="miniGame"><h3>神経衰弱</h3><p class="muted">同じカードを揃えよう</p><div class="miniDiffs"><button type="button" data-mini="mem:easy">easy</button><button type="button" data-mini="mem:normal">normal</button><button type="button" data-mini="mem:hard">hard</button><button type="button" data-mini="mem:more">more</button></div></div>
+<div class="miniGame"><h3>的タップ</h3><p class="muted">ダイヤをタップ、お邪魔虫に注意</p><div class="miniDiffs"><button type="button" data-mini="tap:easy">easy</button><button type="button" data-mini="tap:normal">normal</button><button type="button" data-mini="tap:hard">hard</button><button type="button" data-mini="tap:more">more</button></div></div>
+</div>
 <div class="page" id="page-playlist">
 <h2 class="pageTitle">プレイリスト</h2>
 <section id="songSection" style="margin-top:8px;">
@@ -641,6 +678,8 @@ function normalizeState(s){
   if(typeof s.totalPulls!=="number") s.totalPulls=0;
   if(typeof s.lastBonusDate!=="string") s.lastBonusDate="";
   if(typeof s.bonusCount!=="number") s.bonusCount=0;
+  if(typeof s.miniEarned!=="number") s.miniEarned=0;
+  if(typeof s.miniDate!=="string") s.miniDate="";
   if(typeof s.tutorialDone!=="boolean") s.tutorialDone=false;
   return s;
 }
@@ -1078,6 +1117,8 @@ function encodeSave(){
     totalPulls: state.totalPulls,
     lastBonusDate: state.lastBonusDate,
     bonusCount: state.bonusCount,
+    miniDate: state.miniDate || "",
+    miniEarned: state.miniEarned || 0,
     tutorialDone: state.tutorialDone,
     exportedAt: new Date().toISOString()
   });
@@ -1134,7 +1175,9 @@ function decodeSave(text){
   if(!Number.isInteger(bonusCount) || bonusCount < 0 || bonusCount > 7)
     return {ok:false, error:"ログインボーナス記録の値が正しくありません。"};
   const tutorialDone = obj.tutorialDone === true;
-  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount, tutorialDone}};
+  const miniDate = typeof obj.miniDate === "string" ? obj.miniDate : "";
+  const miniEarned = Number.isInteger(obj.miniEarned) && obj.miniEarned >= 0 ? obj.miniEarned : 0;
+  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount, tutorialDone, miniDate, miniEarned}};
 }
 
 
@@ -1224,6 +1267,156 @@ saveState(state); render();
 const msg = document.getElementById("redeemMsg");
 msg.textContent = "初期化しました。"; msg.className = "msg";
 });
+
+/* ===== ミニゲーム ===== */
+const MINI_REWARD={easy:20,normal:40,hard:70,more:100};
+const MINI_DAILY_CAP=200;
+function miniTodayEarned(){
+  if(state.miniDate!==todayStr()){ state.miniDate=todayStr(); state.miniEarned=0; }
+  return state.miniEarned||0;
+}
+function miniGrant(diff){
+  const remain=Math.max(0,MINI_DAILY_CAP-miniTodayEarned());
+  const got=Math.min(MINI_REWARD[diff],remain);
+  if(got>0){ state.credits+=got; state.totalEarned+=got; state.miniEarned=miniTodayEarned()+got; saveState(state); render(); }
+  renderMiniInfo();
+  return got;
+}
+function renderMiniInfo(){
+  const el=document.getElementById("miniInfo");
+  if(el) el.textContent="クリアでクレジット獲得（easy 20／normal 40／hard 70／more 100）。今日の残り上限："+Math.max(0,MINI_DAILY_CAP-miniTodayEarned())+"／"+MINI_DAILY_CAP;
+}
+let miniTimers=[];
+function miniClearTimers(){ miniTimers.forEach(t=>{clearInterval(t);clearTimeout(t);}); miniTimers=[]; }
+function miniOpen(title){
+  miniClearTimers();
+  document.getElementById("miniTitle").textContent=title;
+  document.getElementById("miniMsg").textContent="";
+  document.getElementById("miniWindow").classList.add("on");
+}
+function miniClose(){ miniClearTimers(); document.getElementById("miniWindow").classList.remove("on"); }
+document.getElementById("miniClose").addEventListener("click",miniClose);
+document.getElementById("miniWindow").addEventListener("click",e=>{ if(e.target.id==="miniWindow") miniClose(); });
+function miniWin(diff){
+  const got=miniGrant(diff);
+  document.getElementById("miniMsg").textContent="クリア！ "+(got>0?got+"クレジット獲得！":"今日の上限に達してるからクレジットはなしだよ");
+}
+function miniLose(text){ document.getElementById("miniMsg").textContent=text; }
+
+/* マインスイーパー */
+const MS_CONF={easy:[8,10],normal:[10,18],hard:[12,28],more:[14,40]};
+function startMinesweeper(diff){
+  miniOpen("マインスイーパー（"+diff+"）");
+  const [n,mines]=MS_CONF[diff];
+  let board=null, opened=0, over=false, flagMode=false;
+  const area=document.getElementById("miniArea");
+  area.innerHTML='<div class="miniBar"><button type="button" id="msMode">⛏ 掘る</button><span id="msInfo">地雷 '+mines+'</span></div><div class="msGrid" style="grid-template-columns:repeat('+n+',1fr)"></div>';
+  const grid=area.querySelector(".msGrid");
+  const cells=[];
+  for(let i=0;i<n*n;i++){ const b=document.createElement("button"); b.type="button"; b.className="msCell"; b.dataset.i=i; grid.appendChild(b); cells.push(b); }
+  area.querySelector("#msMode").addEventListener("click",e=>{ flagMode=!flagMode; e.currentTarget.textContent=flagMode?"🚩 旗":"⛏ 掘る"; });
+  function neighbors(i){ const x=i%n,y=(i/n)|0,r=[]; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy)continue; const nx=x+dx,ny=y+dy; if(nx>=0&&nx<n&&ny>=0&&ny<n)r.push(ny*n+nx);} return r; }
+  function plant(safe){
+    board=new Array(n*n).fill(0);
+    const banned=new Set([safe,...neighbors(safe)]);
+    let placed=0;
+    while(placed<mines){ const i=(Math.random()*n*n)|0; if(banned.has(i)||board[i]===-1)continue; board[i]=-1; placed++; }
+    for(let i=0;i<n*n;i++){ if(board[i]===-1)continue; board[i]=neighbors(i).filter(j=>board[j]===-1).length; }
+  }
+  function open(i){
+    const b=cells[i]; if(b.classList.contains("open")||b.classList.contains("flag"))return;
+    b.classList.add("open");
+    if(board[i]===-1){ over=true; cells.forEach((c,j)=>{ if(board[j]===-1){c.textContent="💣";c.classList.add("open","boom");} }); miniLose("ドカン！ 地雷を踏んじゃった…"); return; }
+    opened++;
+    if(board[i]>0){ b.textContent=board[i]; b.classList.add("n"+board[i]); }
+    else neighbors(i).forEach(open);
+    if(opened===n*n-mines && !over){ over=true; miniWin(diff); }
+  }
+  grid.addEventListener("click",e=>{
+    const b=e.target.closest(".msCell"); if(!b||over)return;
+    const i=Number(b.dataset.i);
+    if(flagMode){ if(!b.classList.contains("open")){ b.classList.toggle("flag"); b.textContent=b.classList.contains("flag")?"🚩":""; } return; }
+    if(!board) plant(i);
+    open(i);
+  });
+}
+
+/* 神経衰弱 */
+const MEM_CONF={easy:6,normal:8,hard:10,more:12};
+function startMemory(diff){
+  miniOpen("神経衰弱（"+diff+"）");
+  const pairs=MEM_CONF[diff];
+  const imgs=[];
+  CHARACTERS.forEach(c=>["N","R","SR","SSR","L"].forEach(r=>imgs.push("assets/cards/"+c.id+"_"+r+".jpg")));
+  const picked=imgs.sort(()=>Math.random()-0.5).slice(0,pairs);
+  const deck=[...picked,...picked].sort(()=>Math.random()-0.5);
+  const cols=pairs<=6?4:(pairs<=8?4:5);
+  const area=document.getElementById("miniArea");
+  area.innerHTML='<div class="miniBar"><span id="memInfo">手数 0</span></div><div class="memGrid" style="grid-template-columns:repeat('+cols+',1fr)"></div>';
+  const grid=area.querySelector(".memGrid");
+  let first=null, lock=false, matched=0, moves=0;
+  deck.forEach(src=>{
+    const b=document.createElement("button"); b.type="button"; b.className="memCard"; b.dataset.src=src;
+    b.innerHTML='<span class="memBack">?</span><img src="'+src+'" alt="">';
+    grid.appendChild(b);
+  });
+  grid.addEventListener("click",e=>{
+    const b=e.target.closest(".memCard"); if(!b||lock||b.classList.contains("up"))return;
+    b.classList.add("up");
+    if(!first){ first=b; return; }
+    moves++; area.querySelector("#memInfo").textContent="手数 "+moves;
+    if(first.dataset.src===b.dataset.src){ first.classList.add("done"); b.classList.add("done"); first=null; matched++;
+      if(matched===pairs) miniWin(diff);
+    } else { lock=true; const f=first; first=null;
+      miniTimers.push(setTimeout(()=>{ f.classList.remove("up"); b.classList.remove("up"); lock=false; },750));
+    }
+  });
+}
+
+/* 的タップ */
+const TAP_CONF={easy:[15,950,0.15],normal:[22,800,0.22],hard:[30,650,0.3],more:[38,520,0.38]};
+function startTap(diff){
+  miniOpen("的タップ（"+diff+"）");
+  const [goal,interval,bugRate]=TAP_CONF[diff];
+  let score=0, time=30, over=false;
+  const area=document.getElementById("miniArea");
+  area.innerHTML='<div class="miniBar"><span id="tapInfo"></span></div><div class="tapField"></div><p class="muted">ダイヤをタップ！ 虫をタップすると時間−3秒。目標 '+goal+'個</p>';
+  const field=area.querySelector(".tapField");
+  const info=area.querySelector("#tapInfo");
+  function draw(){ info.textContent="スコア "+score+"／"+goal+"　残り "+time+"秒"; }
+  draw();
+  function spawn(){
+    if(over)return;
+    const isBug=Math.random()<bugRate;
+    const b=document.createElement("button"); b.type="button";
+    b.className="tapTarget"+(isBug?" bug":"");
+    b.innerHTML=isBug?"🐛":'<img src="assets/icon_gem.png" alt="">';
+    b.style.left=(4+Math.random()*84)+"%"; b.style.top=(4+Math.random()*78)+"%";
+    b.addEventListener("click",()=>{
+      if(over)return; b.remove();
+      if(isBug){ time=Math.max(0,time-3); } else { score++; if(score>=goal){ over=true; miniClearTimers(); field.innerHTML=""; miniWin(diff); } }
+      draw();
+    });
+    field.appendChild(b);
+    miniTimers.push(setTimeout(()=>b.remove(),interval*1.6));
+  }
+  miniTimers.push(setInterval(spawn,interval));
+  miniTimers.push(setInterval(()=>{ if(over)return; time--; draw();
+    if(time<=0){ over=true; miniClearTimers(); field.innerHTML=""; miniLose("時間切れ… スコア "+score+"／"+goal); }
+  },1000));
+  spawn();
+}
+
+document.querySelectorAll("[data-mini]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const [game,diff]=b.dataset.mini.split(":");
+    if(game==="ms") startMinesweeper(diff);
+    else if(game==="mem") startMemory(diff);
+    else startTap(diff);
+  });
+});
+renderMiniInfo();
+
 </script>
 </body>
 </html>
