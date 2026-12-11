@@ -109,6 +109,23 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .odaiWin .in{display:flex; align-items:baseline; gap:9px; transform:skewX(16deg); text-shadow:none; white-space:nowrap;}
   .odaiWin .cat{font-size:9.5px; font-weight:500; letter-spacing:.14em; opacity:.6;}
   .odaiWin .word{font-size:13.5px; font-weight:500; letter-spacing:.1em;}
+  .carousel{margin-top:18px; overflow:hidden; border-radius:22px; box-shadow:0 10px 28px rgba(70,110,170,.28); touch-action:pan-y; cursor:grab;}
+  .carouselTrack{display:flex; transition:transform .45s cubic-bezier(.22,.9,.3,1);}
+  .carouselTrack.noTrans{transition:none;}
+  .slide{flex:0 0 100%; min-width:0;}
+  .carousel .bannerWrap{margin-top:0; border-radius:0; box-shadow:none; height:100%;}
+  .slideCard{aspect-ratio:1240/660; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:16px; box-sizing:border-box; user-select:none; -webkit-user-select:none;}
+  .slideCard .ttl{font-family:'Shippori Mincho','Hiragino Mincho ProN',serif; font-size:clamp(17px,4.8vw,24px); font-weight:500; letter-spacing:.16em;}
+  .slideCard .sub{font-size:12.5px; letter-spacing:.08em; opacity:.75;}
+  .slideTutorial{background:linear-gradient(160deg,#fdfdff,#eef6fb); color:#33506e;}
+  .prism{width:74px; height:64px; clip-path:polygon(50% 0,100% 100%,0 100%);
+    background:linear-gradient(115deg,#ff9db0 0%,#ffb37a 18%,#ffe27a 36%,#a8e6a1 54%,#8fd8f2 72%,#9db8ff 88%,#c9a7eb 100%);
+    filter:drop-shadow(0 6px 14px rgba(120,150,200,.45));}
+  .slideSave{background:linear-gradient(150deg,#2f7fd0,#1d4f96); color:#fff;}
+  .slideBonus{background:linear-gradient(160deg,#fff8fd,#eef6fb); color:#33506e;}
+  .bonusIcons{display:flex; gap:10px; justify-content:center;}
+  .bonusIcons i{width:30px; height:30px; display:block; clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);}
+  .bonusIcons i.got{filter:grayscale(1) opacity(.35);}
   .dots{display:flex; gap:7px; justify-content:center; margin-top:13px;}
   .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
   .dots i.on{background:#38b6d9;}
@@ -204,12 +221,30 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <img class="homeRule" src="assets/divider.png" alt="">
 <div class="homeHead"><div class="bar"></div><h2>HOME</h2></div>
 <p class="homeDate" id="homeDate"></p>
-<div class="bannerWrap">
+<div class="carousel" id="bannerCarousel">
+<div class="carouselTrack" id="carouselTrack">
+<div class="slide"><div class="bannerWrap">
 <img class="banner" id="bannerImg" src="assets/banner.jpg" alt="今日のお題のイラスト">
 <div class="bannerText">
 <span class="themeTag"><span>今日のお題</span></span>
 <div class="themeTitle" id="themeTitle">星降る夜の約束</div>
 <div class="odaiWins" id="odaiWins"></div>
+</div>
+</div></div>
+<div class="slide"><div class="slideCard slideTutorial" id="slideTutorial">
+<div class="prism"></div>
+<div class="ttl">チュートリアルをやり直す</div>
+<div class="sub">タップであそびかたへ</div>
+</div></div>
+<div class="slide"><div class="slideCard slideSave" id="slideSave">
+<div class="ttl">セーブデータ</div>
+<div class="sub">タップで進行度テキストを表示・コピー</div>
+</div></div>
+<div class="slide"><div class="slideCard slideBonus" id="slideBonus">
+<div class="bonusIcons" id="bonusIcons"></div>
+<div class="ttl">ログインボーナス</div>
+<div class="sub" id="bonusSub">タップで100クレジット受け取り</div>
+</div></div>
 </div>
 </div>
 <div class="dots" id="bannerDots"></div>
@@ -249,7 +284,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </header>
 
 <section>
-<h2>あそびかた</h2>
+<h2 id="howtoTitle">あそびかた</h2>
 <ol class="steps">
 <li>その日にAIで画像を<strong>10枚</strong>生成する（pixAIなど、ツールは自由）</li>
 <li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す（10枚を1枚にまとめた加工画像でもOK）</li>
@@ -414,6 +449,8 @@ function normalizeState(s){
   if(!s.cards || typeof s.cards!=="object" || Array.isArray(s.cards)) s.cards={};
   if(typeof s.pity!=="number") s.pity=0;
   if(typeof s.totalPulls!=="number") s.totalPulls=0;
+  if(typeof s.lastBonusDate!=="string") s.lastBonusDate="";
+  if(typeof s.bonusCount!=="number") s.bonusCount=0;
   return s;
 }
 function loadState(){
@@ -435,6 +472,18 @@ function cardCellHTML(ch, rar, count, isNew, variant){
     + (count>1 ? '<span class="cntBadge">×'+count+'</span>' : '')
     + '<div class="cap">'+(locked?'？？？':ch.name)+'</div></div>';
 }
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const BONUS_COLORS=["#ff8fa8","#ffb37a","#ffe27a","#a8e6a1","#8fd8f2","#9db8ff","#c9a7eb"];
+function renderBonus(){
+  const el=document.getElementById("bonusIcons");
+  if(!el) return;
+  let html="";
+  for(let i=0;i<7;i++)
+    html+='<i class="'+(i<state.bonusCount?'got':'')+'" style="background:'+BONUS_COLORS[i]+'"></i>';
+  el.innerHTML=html;
+  document.getElementById("bonusSub").textContent =
+    state.lastBonusDate===todayStr() ? "今日の分は受け取り済み（"+state.bonusCount+"/7）" : "タップで100クレジット受け取り（"+state.bonusCount+"/7）";
+}
 function render(){
 normalizeState(state);
 document.getElementById("credits").textContent = state.credits;
@@ -451,6 +500,7 @@ let html = "";
 for(const ch of CHARACTERS) for(const rar of RARITIES) for(const v of VARIANTS[rar])
   html += cardCellHTML(ch, rar, state.cards[ch.id+"_"+rar+v] || 0, false, v);
 document.getElementById("collectionGrid").innerHTML = html;
+renderBonus();
 document.getElementById("pull1Btn").disabled = state.credits < PULL_COST;
 document.getElementById("pull10Btn").disabled = state.credits < PULL_COST*10;
 }
@@ -518,7 +568,7 @@ const themeIdx=((dayNum%THEMES.length)+THEMES.length)%THEMES.length;
 const th=THEMES[themeIdx];
 const bannerImg=document.getElementById('bannerImg');
 bannerImg.src=th.img; bannerImg.alt='今日のお題のイラスト';
-document.getElementById('bannerDots').innerHTML=THEMES.map((_,i)=>'<i'+(i===themeIdx?' class="on"':'')+'></i>').join('');
+/* dotsはカルーセル側で描画 */
 /* お題3つ（服・テーマ・構図視点）：日付シードでその日固定 */
 const ODAI={
   '服':['赤色','青色','黄色','緑色','紫色','桃色','白色','黒色','金色','銀色','チェック柄','水玉模様','縞模様','花柄','星柄','幾何学柄','レース柄','唐草模様','ゴシック系','ロリータ系','和風','中華風','軍服風','ストリート系','レトロ系','近未来系','ベル袖','提灯袖','肩出し','高襟','セーラー襟','ケープ付き','Aライン','人魚型','段々スカート','フリル服','大きめ上着'],
@@ -551,6 +601,65 @@ document.getElementById('themeTitle').textContent=TITLE_OVERRIDES[todayKey]||oda
 document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
   '<div class="odaiWin '+(i===1?'n':'w')+'"><span class="in"><span class="cat">'+o.cat+'</span><span class="word">'+o.word+'</span></span></div>'
 ).join('');
+/* バナーカルーセル：お題／チュートリアル／セーブ／ログインボーナス */
+(function(){
+  const track=document.getElementById('carouselTrack');
+  const carousel=document.getElementById('bannerCarousel');
+  const dots=document.getElementById('bannerDots');
+  const N=4; let idx=0;
+  function drawDots(){ dots.innerHTML=Array.from({length:N},(_,i)=>'<i'+(i===idx?' class="on"':'')+'></i>').join(''); }
+  function go(i){ idx=Math.max(0,Math.min(N-1,i)); track.style.transform='translateX('+(-idx*100)+'%)'; drawDots(); }
+  drawDots();
+  let startX=null, dx=0, dragged=false;
+  carousel.addEventListener('pointerdown',e=>{ startX=e.clientX; dx=0; dragged=false; track.classList.add('noTrans'); });
+  carousel.addEventListener('pointermove',e=>{
+    if(startX===null) return;
+    dx=e.clientX-startX;
+    if(Math.abs(dx)>8) dragged=true;
+    const w=carousel.clientWidth||1;
+    track.style.transform='translateX('+(-idx*100+dx/w*100)+'%)';
+  });
+  function end(){
+    if(startX===null) return;
+    track.classList.remove('noTrans');
+    if(dx<=-40) go(idx+1); else if(dx>=40) go(idx-1); else go(idx);
+    startX=null;
+    setTimeout(()=>{ dragged=false; },50);
+  }
+  carousel.addEventListener('pointerup',end);
+  carousel.addEventListener('pointercancel',end);
+  function onTap(id,fn){
+    document.getElementById(id).addEventListener('click',()=>{ if(!dragged) fn(); });
+  }
+  onTap('slideTutorial',()=>{
+    document.getElementById('howtoTitle').scrollIntoView({behavior:'smooth'});
+  });
+  onTap('slideSave',async()=>{
+    const ta=document.getElementById('exportText');
+    ta.value=encodeSave();
+    document.getElementById('dataSection').scrollIntoView({behavior:'smooth'});
+    const msg=document.getElementById('exportMsg');
+    try{
+      await navigator.clipboard.writeText(ta.value);
+      msg.textContent='セーブデータをコピーしました。引っ越し先のブラウザで読み込んでください。';
+      msg.className='msg ok';
+    }catch(e){
+      setTimeout(()=>{ ta.focus(); ta.select(); },450);
+      msg.textContent='表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。';
+      msg.className='msg ok';
+    }
+  });
+  onTap('slideBonus',()=>{
+    if(state.lastBonusDate===todayStr()) return;
+    if(state.bonusCount>=7) state.bonusCount=0;
+    state.bonusCount++;
+    state.lastBonusDate=todayStr();
+    state.credits+=100;
+    state.totalEarned+=100;
+    saveState(state);
+    render();
+  });
+})();
 /* 背景：虹色の三角がふよふよ落下 */
 const bgTri=document.getElementById('bgTri');
 const triColors=['#ff9db0','#ffb37a','#ffe27a','#a8e6a1','#8fd8f2','#9db8ff','#c9a7eb'];
@@ -662,6 +771,8 @@ function encodeSave(){
     cards: state.cards,
     pity: state.pity,
     totalPulls: state.totalPulls,
+    lastBonusDate: state.lastBonusDate,
+    bonusCount: state.bonusCount,
     exportedAt: new Date().toISOString()
   });
   const bytes = new TextEncoder().encode(payload);
@@ -710,7 +821,13 @@ function decodeSave(text){
     return {ok:false, error:"天井カウンタの値が正しくありません。"};
   if(!Number.isInteger(totalPulls) || totalPulls < 0 || totalPulls > 999999999)
     return {ok:false, error:"ガチャ回数の値が正しくありません。"};
-  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls}};
+  const lastBonusDate = obj.lastBonusDate === undefined ? "" : obj.lastBonusDate;
+  const bonusCount = obj.bonusCount === undefined ? 0 : obj.bonusCount;
+  if(typeof lastBonusDate !== "string" || (lastBonusDate !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(lastBonusDate)))
+    return {ok:false, error:"ログインボーナス記録の形式が正しくありません。"};
+  if(!Number.isInteger(bonusCount) || bonusCount < 0 || bonusCount > 7)
+    return {ok:false, error:"ログインボーナス記録の値が正しくありません。"};
+  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount}};
 }
 
 document.getElementById("exportBtn").addEventListener("click", () => {
