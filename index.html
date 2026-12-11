@@ -135,14 +135,23 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .pullBtns button:disabled{opacity:.45; cursor:default;}
   #gachaResult{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:14px;}
   #gachaResult:empty{margin-top:0;}
-  .cardCell{position:relative; border-radius:12px; overflow:hidden; background:#e8eff5; box-shadow:0 3px 10px rgba(90,120,160,.18);}
-  .cardCell img{width:100%; display:block; aspect-ratio:848/1280; object-fit:cover;}
+  .cardCell{position:relative; border-radius:12px; overflow:hidden; background:#e8eff5; box-shadow:0 3px 10px rgba(90,120,160,.18); aspect-ratio:2/3;}
+  .cardCell img.card{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover;}
+  .cardCell img.frame{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
+  .cardCell .plate{position:absolute; left:5%; right:5%; bottom:3.5%; aspect-ratio:560/188; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  .cardCell .plate img{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  .cardCell .plate .pname{position:relative; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-weight:500; font-size:clamp(10px,2.6vw,14px); letter-spacing:.06em; white-space:nowrap; padding:0 12%; overflow:hidden; text-overflow:ellipsis;}
+  .plate-cosmic .pname{color:#fff; text-shadow:0 1px 6px rgba(80,140,255,.8);}
+  .plate-pop .pname{color:#8a4a6b;}
+  .plate-black .pname{color:#fff; text-shadow:0 1px 6px rgba(255,255,255,.45);}
+  .plate-cyan .pname{color:#1d5f7a;}
   .cardCell .cap{position:absolute; left:0; right:0; bottom:0; padding:14px 8px 6px; color:#fff; font-size:12px; font-weight:bold; letter-spacing:.04em;
     background:linear-gradient(180deg,rgba(0,0,0,0),rgba(10,25,50,.72)); text-shadow:0 1px 4px rgba(0,0,0,.6);}
   .cardCell .rar{position:absolute; top:6px; left:6px; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:bold; color:#fff; letter-spacing:.06em;}
   .rar-N{background:#8a97a5;} .rar-R{background:#38b6d9;} .rar-SR{background:#7c6bd9;} .rar-SSR{background:#e8a13a;} .rar-L{background:linear-gradient(90deg,#ff8fb0,#ffb37a,#8fd8f2,#c9a7eb); color:#333;}
-  .cardCell .cntBadge{position:absolute; top:6px; right:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:bold; background:rgba(10,25,50,.65); color:#fff;}
-  .cardCell.locked img{filter:grayscale(1) brightness(.72) contrast(.92);}
+  .cardCell .cntBadge{position:absolute; top:6px; left:6px; z-index:2; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:bold; background:rgba(10,25,50,.65); color:#fff;}
+  .cardCell.locked img.card,.cardCell.locked img.frame{filter:grayscale(1) brightness(.72) contrast(.92);}
+  .cardCell.locked .plate{filter:grayscale(1) brightness(.8);}
   .cardCell.newCard{outline:3px solid #ffd76a; outline-offset:-3px;}
   #collectionGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:12px;}
   .createBtn{position:relative; display:block; width:100%; height:78px; margin-top:18px; border:none; background:none; cursor:pointer; padding:0;}
@@ -427,14 +436,16 @@ CG1-YYYYMMDD-BBB-AAA-TTT-CC
 
 const KEY = "cg1_state_v1";
 const CHARACTERS=[
-  {id:"mate", name:"マテ"},
-  {id:"restira", name:"レスティラ・レリクウィア"},
-  {id:"meiga", name:"冥賀 寧音"},
-  {id:"fix", name:"フィクス・アイデルハイド"},
-  {id:"mashiro", name:"マシロ"},
-  {id:"stella", name:"ステラ"},
-  {id:"munne", name:"ムンネ"}
+  {id:"mate", name:"マテ", unit:"pleats"},
+  {id:"restira", name:"レスティラ・レリクウィア", unit:"pleats"},
+  {id:"meiga", name:"冥賀 寧音", unit:"A"},
+  {id:"fix", name:"フィクス・アイデルハイド", unit:"A"},
+  {id:"mashiro", name:"マシロ", unit:"A"},
+  {id:"stella", name:"ステラ", unit:"particle"},
+  {id:"munne", name:"ムンネ", unit:"particle"}
 ];
+/* ユニットごとの名前帯 */
+const UNIT_PLATES={particle:"cosmic", mellow:"pop", A:"black", pleats:"cyan"};
 const RARITIES=["N","R","SR","SSR","L"];
 /* レアリティごとの衣装違い（""が1種目、"2"が2種目） */
 const VARIANTS={N:["","2"], R:["","2"], SR:[""], SSR:[""], L:[""]};
@@ -467,11 +478,13 @@ let state = loadState();
 function distinctCards(){ return Object.keys(state.cards).filter(k=>state.cards[k]>0).length; }
 function cardCellHTML(ch, rar, count, isNew, variant){
   const locked = !count;
+  const plate=UNIT_PLATES[ch.unit]||"cyan";
   return '<div class="cardCell'+(locked?' locked':'')+(isNew?' newCard':'')+'">'
-    + '<img src="assets/cards/'+ch.id+'_'+rar+(variant||"")+'.jpg" alt="'+(locked?'未所持':ch.name+' '+rar)+'" loading="lazy">'
-    + '<span class="rar rar-'+rar+'">'+rar+'</span>'
+    + '<img class="card" src="assets/cards/'+ch.id+'_'+rar+(variant||"")+'.jpg" alt="'+(locked?'未所持':ch.name+' '+rar)+'" loading="lazy">'
+    + '<img class="frame" src="assets/frame_'+rar+'.png" alt="" loading="lazy">'
     + (count>1 ? '<span class="cntBadge">×'+count+'</span>' : '')
-    + '<div class="cap">'+(locked?'？？？':ch.name)+'</div></div>';
+    + '<div class="plate plate-'+plate+'"><img src="assets/plate_'+plate+'.png" alt="" loading="lazy">'
+    + '<span class="pname">'+(locked?'？？？':ch.name)+'</span></div></div>';
 }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const BONUS_COLORS=["#ff8fa8","#ffb37a","#ffe27a","#a8e6a1","#8fd8f2","#9db8ff","#c9a7eb"];
