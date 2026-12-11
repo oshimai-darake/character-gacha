@@ -1276,15 +1276,14 @@ function miniTodayEarned(){
   return state.miniEarned||0;
 }
 function miniGrant(diff){
-  const remain=Math.max(0,MINI_DAILY_CAP-miniTodayEarned());
-  const got=Math.min(MINI_REWARD[diff],remain);
+  const got=MINI_REWARD[diff];
   if(got>0){ state.credits+=got; state.totalEarned+=got; state.miniEarned=miniTodayEarned()+got; saveState(state); render(); }
   renderMiniInfo();
   return got;
 }
 function renderMiniInfo(){
   const el=document.getElementById("miniInfo");
-  if(el) el.textContent="クリアでクレジット獲得（easy 20／normal 40／hard 70／more 100）。今日の残り上限："+Math.max(0,MINI_DAILY_CAP-miniTodayEarned())+"／"+MINI_DAILY_CAP;
+  if(el) el.textContent="クリアでクレジット獲得（easy 20／normal 40／hard 70／more 100）。上限なし、稼ぎ放題！";
 }
 let miniTimers=[];
 function miniClearTimers(){ miniTimers.forEach(t=>{clearInterval(t);clearTimeout(t);}); miniTimers=[]; }
@@ -1299,7 +1298,7 @@ document.getElementById("miniClose").addEventListener("click",miniClose);
 document.getElementById("miniWindow").addEventListener("click",e=>{ if(e.target.id==="miniWindow") miniClose(); });
 function miniWin(diff){
   const got=miniGrant(diff);
-  document.getElementById("miniMsg").textContent="クリア！ "+(got>0?got+"クレジット獲得！":"今日の上限に達してるからクレジットはなしだよ");
+  document.getElementById("miniMsg").textContent="クリア！ "+got+"クレジット獲得！";
 }
 function miniLose(text){ document.getElementById("miniMsg").textContent=text; }
 
