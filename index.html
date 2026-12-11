@@ -587,9 +587,9 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="page" id="page-minigame">
 <h2 class="pageTitle">ミニゲーム</h2>
 <p class="muted" id="miniInfo"></p>
-<div class="miniGame"><h3>マインスイーパー</h3><p class="muted">地雷を避けて全部掘ろう</p><div class="miniDiffs"><button type="button" data-mini="ms:easy">easy</button><button type="button" data-mini="ms:normal">normal</button><button type="button" data-mini="ms:hard">hard</button><button type="button" data-mini="ms:more">more</button></div></div>
-<div class="miniGame"><h3>神経衰弱</h3><p class="muted">同じカードを揃えよう</p><div class="miniDiffs"><button type="button" data-mini="mem:easy">easy</button><button type="button" data-mini="mem:normal">normal</button><button type="button" data-mini="mem:hard">hard</button><button type="button" data-mini="mem:more">more</button></div></div>
-<div class="miniGame"><h3>的タップ</h3><p class="muted">ダイヤをタップ、お邪魔虫に注意</p><div class="miniDiffs"><button type="button" data-mini="tap:easy">easy</button><button type="button" data-mini="tap:normal">normal</button><button type="button" data-mini="tap:hard">hard</button><button type="button" data-mini="tap:more">more</button></div></div>
+<div class="miniGame"><h3>マインスイーパー</h3><p class="muted">地雷を避けて全部掘ろう</p><div class="miniDiffs"><button type="button" data-mini="ms:easy" onclick="startMini('ms','easy')">easy</button><button type="button" data-mini="ms:normal" onclick="startMini('ms','normal')">normal</button><button type="button" data-mini="ms:hard" onclick="startMini('ms','hard')">hard</button><button type="button" data-mini="ms:more" onclick="startMini('ms','more')">more</button></div></div>
+<div class="miniGame"><h3>神経衰弱</h3><p class="muted">同じカードを揃えよう</p><div class="miniDiffs"><button type="button" data-mini="mem:easy" onclick="startMini('mem','easy')">easy</button><button type="button" data-mini="mem:normal" onclick="startMini('mem','normal')">normal</button><button type="button" data-mini="mem:hard" onclick="startMini('mem','hard')">hard</button><button type="button" data-mini="mem:more" onclick="startMini('mem','more')">more</button></div></div>
+<div class="miniGame"><h3>的タップ</h3><p class="muted">ダイヤをタップ、お邪魔虫に注意</p><div class="miniDiffs"><button type="button" data-mini="tap:easy" onclick="startMini('tap','easy')">easy</button><button type="button" data-mini="tap:normal" onclick="startMini('tap','normal')">normal</button><button type="button" data-mini="tap:hard" onclick="startMini('tap','hard')">hard</button><button type="button" data-mini="tap:more" onclick="startMini('tap','more')">more</button></div></div>
 </div>
 <div class="page" id="page-playlist">
 <h2 class="pageTitle">プレイリスト</h2>
@@ -1415,14 +1415,11 @@ function startTap(diff){
   spawn();
 }
 
-document.querySelectorAll("[data-mini]").forEach(b=>{
-  b.addEventListener("click",()=>{
-    const [game,diff]=b.dataset.mini.split(":");
-    if(game==="ms") startMinesweeper(diff);
-    else if(game==="mem") startMemory(diff);
-    else startTap(diff);
-  });
-});
+function startMini(game,diff){
+  if(game==="ms") startMinesweeper(diff);
+  else if(game==="mem") startMemory(diff);
+  else startTap(diff);
+}
 renderMiniInfo();
 
 </script>
