@@ -135,12 +135,13 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .pullBtns button:disabled{opacity:.45; cursor:default;}
   #gachaResult{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:14px;}
   #gachaResult:empty{margin-top:0;}
+  @font-face{font-family:'Corporate Logo'; src:url('assets/corporate-logo.woff2') format('woff2'); font-display:swap;}
   .cardCell{position:relative; border-radius:12px; overflow:hidden; background:#e8eff5; box-shadow:0 3px 10px rgba(90,120,160,.18); aspect-ratio:2/3;}
   .cardCell img.card{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover;}
   .cardCell img.frame{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
   .cardCell .plate{position:absolute; left:5%; right:5%; bottom:3.5%; aspect-ratio:560/188; display:flex; align-items:center; justify-content:center; pointer-events:none;}
   .cardCell .plate img{position:absolute; inset:0; width:100%; height:100%; display:block;}
-  .cardCell .plate .pname{position:relative; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-weight:500; font-size:clamp(10px,2.6vw,14px); letter-spacing:.06em; white-space:nowrap; padding:0 12%; overflow:hidden; text-overflow:ellipsis;}
+  .cardCell .plate .pname{position:relative; font-family:'Corporate Logo','Kiwi Maru',sans-serif; font-weight:500; font-size:clamp(10px,2.6vw,14px); letter-spacing:.06em; white-space:nowrap; padding:0 12%; overflow:hidden; text-overflow:ellipsis;}
   .plate-cosmic .pname{color:#fff; text-shadow:0 1px 6px rgba(80,140,255,.8);}
   .plate-pop .pname{color:#8a4a6b;}
   .plate-black .pname{color:#fff; text-shadow:0 1px 6px rgba(255,255,255,.45);}
