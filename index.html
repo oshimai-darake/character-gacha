@@ -14,7 +14,7 @@
 --gold:#c9930a; --ok:#1d9e57; --ng:#d64545;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); background-attachment:fixed; color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:20px 14px 60px;}
+body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); background-attachment:fixed; color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:14px 14px 18px; overflow:hidden; height:100dvh;}
 .wrap{max-width:680px; margin:0 auto; position:relative; z-index:1;}
 #bgTri{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
 #bgTri .fall{position:absolute; top:-40px; animation-name:triFall; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform;}
@@ -22,12 +22,12 @@ body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); bac
 @keyframes triFall{from{transform:translateY(-6vh);} to{transform:translateY(112vh);}}
 @keyframes triSway{from{transform:translateX(-16px) rotate(-14deg);} to{transform:translateX(16px) rotate(14deg);}}
 @media (prefers-reduced-motion: reduce){#bgTri{display:none;}}
-header{text-align:center; padding:26px 10px 8px;}
+header{text-align:center; padding:0;}
 .badge{display:inline-block; border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:2px 14px; font-size:13px; letter-spacing:.15em;}
 h1{font-size:32px; margin:12px 0 6px; letter-spacing:.05em;}
 h1.pink{color:var(--accent);} h1.blue{color:var(--accent2);}
 .tagline{color:var(--muted); font-size:14px;}
-section{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:18px; box-shadow:0 4px 18px rgba(120,140,170,.08);}
+section{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:12px; box-shadow:0 4px 18px rgba(120,140,170,.08);}
 h2{font-size:19px; margin-bottom:10px; border-left:5px solid var(--accent); padding-left:10px;}
 p, li{font-size:14.5px;}
 .muted{color:var(--muted);}
@@ -44,7 +44,7 @@ button:disabled{background:#dfe4ea; color:#9aa5b1; cursor:not-allowed;}
 button.sub{background:var(--panel2); color:var(--text); border:1px solid var(--line); font-weight:normal; font-size:13px; padding:8px 18px;}
 .msg{margin-top:12px; font-size:14px; min-height:1.5em;}
 .msg.ok{color:var(--ok);}.msg.ng{color:var(--ng);}
-textarea{width:100%; height:180px; padding:12px; border-radius:10px; border:1px solid var(--line); background:#fbfcfd; color:var(--text); font-size:12.5px; line-height:1.6;}
+textarea{width:100%; height:104px; padding:12px; border-radius:10px; border:1px solid var(--line); background:#fbfcfd; color:var(--text); font-size:12.5px; line-height:1.6;}
 table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px;}
 th,td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
 th{background:var(--panel2);}
@@ -122,18 +122,19 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .tutorialTris{position:absolute; inset:0; pointer-events:none;}
   .tutorialTris i{position:absolute; display:block; animation:triSway ease-in-out infinite alternate;}
   @media (prefers-reduced-motion: reduce){ .tutorialTris i{animation:none;} }
-  .slideSave{background:linear-gradient(150deg,#2f7fd0,#1d4f96); color:#fff;}
+  .slideSave{background:linear-gradient(180deg,#ffffff 0%,#cfe9f7 48%,#5ea9dd 78%,#1d6fc4 100%); color:#1d4f96;}
+  .slideSave .sub{color:#2a5b8a;}
   .slideBonus{background:linear-gradient(160deg,#fff8fd,#eef6fb); color:#33506e;}
   .bonusIcons{display:flex; gap:10px; justify-content:center;}
-  .bonusIcons i{width:30px; height:30px; display:block; clip-path:polygon(50% 0,100% 38%,78% 100%,22% 100%,0 38%);}
-  .bonusIcons i.got{filter:grayscale(1) opacity(.35);}
+  .bonusIcons img{width:34px; height:37px; display:block;}
+  .bonusIcons img.got{filter:grayscale(1) opacity(.35);}
   .dots{display:flex; gap:7px; justify-content:center; margin-top:13px;}
   .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
   .dots i.on{background:#38b6d9;}
   .pullBtns{display:flex; gap:10px; margin-top:12px;}
   .pullBtns button{flex:1;}
   .pullBtns button:disabled{opacity:.45; cursor:default;}
-  #gachaResult{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:14px;}
+  #gachaResult{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:12px;}
   #gachaResult:empty{margin-top:0;}
   @font-face{font-family:'Corporate Logo'; src:url('assets/corporate-logo.woff2') format('woff2'); font-display:swap;}
   .cardCell{position:relative; border-radius:12px; overflow:hidden; background:#e8eff5; box-shadow:0 3px 10px rgba(90,120,160,.18); aspect-ratio:2/3;}
@@ -181,6 +182,19 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .mission .rw{margin-left:auto; display:flex; align-items:center; gap:5px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 13px; color:#33506e; font-weight:bold; font-size:14px; flex:none;}
   .mission .rw img{width:19px; height:19px;}
   .mission .chev{width:11px; height:18px; flex:none;}
+  .page{display:none;}
+  .page.on{display:block;}
+  .topRight{display:flex; align-items:center; gap:8px;}
+  .menuBtn{width:47px; height:47px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.9); color:#33506e; font-size:20px; cursor:pointer; padding:0; margin:0; line-height:1;}
+  .menuPanel{position:absolute; top:56px; right:0; z-index:60; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 34px rgba(70,110,170,.25); padding:8px; display:none; min-width:190px;}
+  .menuPanel.open{display:block;}
+  .menuPanel button{display:flex; align-items:center; gap:10px; width:100%; background:none; border:none; margin:0; padding:11px 12px; font-size:15px; font-weight:bold; color:#33506e; border-radius:10px; cursor:pointer; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; letter-spacing:.08em;}
+  .menuPanel button:hover{background:#eef5f8;}
+  .menuPanel button img{width:22px; height:22px;}
+  .pageTitle{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:24px; letter-spacing:.18em; color:#2e4a6b; margin:14px 2px 2px;}
+  details.fold{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin-top:12px;}
+  details.fold summary{cursor:pointer; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:16px; letter-spacing:.1em; color:#33506e;}
+  #collectionGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:10px;}
   .tabNav{position:fixed; left:50%; transform:translateX(-50%); bottom:10px; width:min(94vw,430px); height:86px; z-index:40;}
   .tabNav img.bg{position:absolute; inset:0; width:100%; height:100%;}
   .tabNav .items{position:relative; display:flex; height:100%;}
@@ -222,14 +236,26 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <h1 style="position:absolute; left:-9999px;">tell me, 01</h1>
 <div class="homeTop">
 <img class="logo" src="assets/title.png" alt="tell me, 01">
-<button class="creditPill" id="creditPill" type="button" aria-label="クレジット（財布へ）">
+<div class="topRight">
+<button class="creditPill" id="creditPill" type="button" aria-label="クレジット（コード交換所へ）">
 <img class="bg" src="assets/pill.png" alt="">
 <img class="gem" src="assets/icon_gem.png" alt="">
 <span class="num" id="homeCredits">0</span>
 <span class="plus">＋</span>
 </button>
+<button class="menuBtn" id="menuBtn" type="button" aria-label="メニュー">☰</button>
 </div>
+</div>
+<nav class="menuPanel" id="menuPanel" aria-label="メインメニュー">
+<button type="button" data-page="home"><img src="assets/icon_home.png" alt="">ホーム</button>
+<button type="button" id="menuSave"><img src="assets/icon_upload.png" alt="">セーブ</button>
+<button type="button" data-page="exchange"><img src="assets/icon_gem.png" alt="">コード交換所</button>
+<button type="button" data-page="gacha"><img src="assets/icon_capsule.png" alt="">ガチャ</button>
+<button type="button" data-page="playlist"><img src="assets/icon_headphones.png" alt="">プレイリスト</button>
+<button type="button" data-page="collection"><img src="assets/icon_cards.png" alt="">図鑑</button>
+</nav>
 <img class="homeRule" src="assets/divider.png" alt="">
+<div class="page on" id="page-home">
 <div class="homeHead"><div class="bar"></div><h2>HOME</h2></div>
 <p class="homeDate" id="homeDate"></p>
 <div class="carousel" id="bannerCarousel">
@@ -263,18 +289,6 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <img class="bg" src="assets/btn_cyan.png" alt="">
 <span class="in"><img src="assets/icon_sparkle.png" alt="">イラストをつくる<img class="chev" src="assets/icon_chevron.png" alt=""></span>
 </button>
-<div class="progCard">
-<div class="progRow">
-<img class="ic" src="assets/icon_headphones.png" alt="">
-<span class="ttl">楽曲解放まで</span>
-<span class="cnt"><img src="assets/icon_cards.png" alt="">カード <b><span id="cardCount">0</span> / <span id="cardTotal">49</span></b></span>
-</div>
-<div class="pbar">
-<img src="assets/progress_track.png" alt="">
-<img class="fillImg" id="progFill" src="assets/progress.png" alt="" style="clip-path:inset(0 100% 0 0);">
-</div>
-<p class="muted" style="font-size:12px; margin-top:8px;">カードを集めると曲が解放されます（解放条件は準備中）。</p>
-</div>
 <div class="missionHead">
 <img src="assets/icon_sparkle.png" alt="">
 <span class="t">TODAY'S MISSION</span>
@@ -291,18 +305,21 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <span class="tx">コードを入力してクレジットを受け取る</span>
 <img class="chev" src="assets/icon_chevron.png" alt="">
 </button>
-<p class="tagline" style="margin-top:18px;">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
+<p class="tagline" style="margin-top:14px;">今日描いた絵が、ガチャの力になる。<br>AIの採点コードでクレジットを貯めて、キャラクターを集めよう。</p>
 </header>
+</div>
 
-<section>
-<h2 id="howtoTitle">あそびかた</h2>
+<div class="page" id="page-exchange">
+<h2 class="pageTitle">コード交換所</h2>
+<details class="fold" id="howtoFold">
+<summary id="howtoTitle">あそびかた</summary>
 <ol class="steps">
 <li>その日にAIで画像を<strong>10枚</strong>生成する（pixAIなど、ツールは自由）</li>
 <li>下の「採点用プロンプト」をコピーして、<strong>自分のAI</strong>（Muse・ChatGPTなど）に画像10枚と一緒に渡す（10枚を1枚にまとめた加工画像でもOK）</li>
 <li>AIが出してくれた<strong>コード</strong>を、このページに入力するとクレジットが貯まる（1日1回まで）</li>
 <li>クレジットでガチャを回してキャラを集める（1回100クレジット）。特定の組み合わせが揃うと、曲が解放される（解放条件は準備中）</li>
 </ol>
-</section>
+</details>
 
 <section id="walletSection">
 <h2>あなたの財布</h2>
@@ -326,6 +343,8 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <textarea id="promptText" readonly></textarea>
 <button class="sub" id="copyBtn">プロンプトをコピーする</button>
 <p class="msg" id="copyMsg"></p>
+<details class="fold" style="margin-top:8px; padding:8px 12px;">
+<summary>採点の内訳</summary>
 <table>
 <tr><th>項目</th><th>配点</th><th>見るポイント</th></tr>
 <tr><td>構図</td><td>0〜5</td><td>意図の明確さ、視線誘導、配置の工夫</td></tr>
@@ -334,35 +353,12 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <tr><td>魅力・独創性</td><td>0〜5</td><td>その絵ならではの発想、キャラの魅力</td></tr>
 <tr><td>セットボーナス</td><td>0〜50</td><td>統一感（20）・バラエティ（15）・ベストショット（15）</td></tr>
 </table>
+</details>
 </section>
 
-<section id="gachaSection">
-<h2>ガチャ</h2>
-<p class="muted" style="font-size:13px;">1回100クレジット。排出率：N 52%／R 28%／SR 13%／SSR 5%／L 2%（キャラは均等）。<br>SSR以上が出ないまま100回引くと、100回目はSSR以上が確定します。<span id="pityInfo"></span></p>
-<div class="pullBtns">
-<button id="pull1Btn" type="button">1回引く（100）</button>
-<button id="pull10Btn" type="button">10回引く（1000）</button>
-</div>
-<p class="msg" id="gachaMsg"></p>
-<div id="gachaResult"></div>
-</section>
-
-<section id="cardSection">
-<h2>カード</h2>
-<p class="muted" style="font-size:13px;" id="collectionInfo"></p>
-<div id="collectionGrid"></div>
-</section>
-
-<section id="songSection">
-<h2>解放される曲</h2>
-<div class="soon">
-<div class="lock">🔒</div>
-<p>特定のキャラクターの組み合わせが揃うと、ここで曲が聴けるようになります。<br>ラインナップは準備中です。</p>
-</div>
-</section>
-
-<section id="dataSection">
-<h2>データについて</h2>
+<details class="fold" id="dataFold">
+<summary>セーブデータ・データについて</summary>
+<div id="dataSection">
 <p class="muted">財布と受付記録はこのブラウザ内に保存されます。別の端末やブラウザへ引っ越すときは、下の「セーブデータ」でコピー＆ペーストできます。</p>
 <p id="saveNotice" style="display:none; color:var(--ng); font-weight:bold;">このブラウザにセーブデータが見つかりませんでした。前に遊んだ時のセーブデータを持っている人は、下の「セーブデータ（読み込み）」の欄に貼り付けて「読み込む」を押してね。初めての人は、このまま上のコード受付から遊べます。</p>
 
@@ -379,18 +375,45 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 <p class="muted" style="margin-top:14px;">消したいときは下のボタンから初期化できます（元に戻せません）。</p>
 <button class="sub" id="resetBtn">データを初期化する</button>
+</div>
+</details>
+</div>
+
+<div class="page" id="page-gacha">
+<h2 class="pageTitle">ガチャ</h2>
+<section id="gachaSection" style="margin-top:8px;">
+<p class="muted" style="font-size:13px;">1回100クレジット。排出率：N 52%／R 28%／SR 13%／SSR 5%／L 2%（キャラは均等）。<br>SSR以上が出ないまま100回引くと、100回目はSSR以上が確定します。<span id="pityInfo"></span></p>
+<div class="pullBtns">
+<button id="pull1Btn" type="button">1回引く（100）</button>
+<button id="pull10Btn" type="button">10回引く（1000）</button>
+</div>
+<p class="msg" id="gachaMsg"></p>
+<div id="gachaResult"></div>
 </section>
 
-<footer>tell me, 01 β版</footer>
-<nav class="tabNav" aria-label="メインメニュー">
-<img class="bg" src="assets/tabbar.png" alt="">
-<div class="items">
-<button type="button" class="on" data-go="top"><img src="assets/icon_home.png" alt=""><span>ホーム</span></button>
-<button type="button" data-go="gachaSection"><img src="assets/icon_capsule.png" alt=""><span>ガチャ</span></button>
-<button type="button" data-go="cardSection"><img src="assets/icon_cards.png" alt=""><span>カード</span></button>
-<button type="button" data-go="songSection"><img src="assets/icon_headphones.png" alt=""><span>楽曲</span></button>
 </div>
-</nav>
+
+<div class="page" id="page-collection">
+<h2 class="pageTitle">図鑑</h2>
+<section id="cardSection" style="margin-top:8px; padding:12px;">
+<p class="muted" style="font-size:13px;" id="collectionInfo"></p>
+<div id="collectionGrid"></div>
+</section>
+
+</div>
+
+<div class="page" id="page-playlist">
+<h2 class="pageTitle">プレイリスト</h2>
+<section id="songSection" style="margin-top:8px;">
+<div class="soon">
+<div class="lock">🔒</div>
+<p>特定のキャラクターの組み合わせが揃うと、ここで曲が聴けるようになります。<br>ラインナップは準備中です。</p>
+</div>
+</section>
+
+
+</div>
+
 </div>
 
 <script>
@@ -487,6 +510,12 @@ function cardCellHTML(ch, rar, count, isNew, variant){
     + '<div class="plate plate-'+plate+'"><img src="assets/plate_'+plate+'.png" alt="" loading="lazy">'
     + '<span class="pname">'+(locked?'？？？':ch.name)+'</span></div></div>';
 }
+function showPage(name){
+  document.querySelectorAll(".page").forEach(pg=>pg.classList.toggle("on", pg.id==="page-"+name));
+  const mp=document.getElementById("menuPanel");
+  if(mp) mp.classList.remove("open");
+  window.scrollTo(0,0);
+}
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 const BONUS_COLORS=["#ff8fa8","#ffb37a","#ffe27a","#a8e6a1","#8fd8f2","#9db8ff","#c9a7eb"];
 function renderBonus(){
@@ -494,7 +523,7 @@ function renderBonus(){
   if(!el) return;
   let html="";
   for(let i=0;i<7;i++)
-    html+='<i class="'+(i<state.bonusCount?'got':'')+'" style="background:'+BONUS_COLORS[i]+'"></i>';
+    html+='<img class="'+(i<state.bonusCount?'got':'')+'" src="assets/gem_'+(i+1)+'.png" alt="">';
   el.innerHTML=html;
   document.getElementById("bonusSub").textContent =
     state.lastBonusDate===todayStr() ? "今日の分は受け取り済み（"+state.bonusCount+"/7）" : "タップで100クレジット受け取り（"+state.bonusCount+"/7）";
@@ -506,9 +535,6 @@ document.getElementById("totalEarned").textContent = state.totalEarned;
 document.getElementById("redeemCount").textContent = state.usedCodes.length;
 document.getElementById("homeCredits").textContent = state.credits;
 const dc = distinctCards(), total = TOTAL_CARDS;
-document.getElementById("cardCount").textContent = dc;
-document.getElementById("cardTotal").textContent = total;
-document.getElementById("progFill").style.clipPath = "inset(0 " + (100 - dc/total*100) + "% 0 0)";
 document.getElementById("pityInfo").textContent = "（SSR以上まであと最大" + (PITY_LIMIT - state.pity) + "回）";
 document.getElementById("collectionInfo").textContent = "所持 " + dc + " / " + total + " 種類・通算 " + state.totalPulls + " 回引いています。";
 let html = "";
@@ -667,19 +693,21 @@ document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
     document.getElementById(id).addEventListener('click',()=>{ if(!dragged) fn(); });
   }
   onTap('slideTutorial',()=>{
-    document.getElementById('howtoTitle').scrollIntoView({behavior:'smooth'});
+    showPage('exchange');
+    document.getElementById('howtoFold').open=true;
   });
   onTap('slideSave',async()=>{
     const ta=document.getElementById('exportText');
     ta.value=encodeSave();
-    document.getElementById('dataSection').scrollIntoView({behavior:'smooth'});
+    showPage('exchange');
+    document.getElementById('dataFold').open=true;
     const msg=document.getElementById('exportMsg');
     try{
       await navigator.clipboard.writeText(ta.value);
       msg.textContent='セーブデータをコピーしました。引っ越し先のブラウザで読み込んでください。';
       msg.className='msg ok';
     }catch(e){
-      setTimeout(()=>{ ta.focus(); ta.select(); },450);
+      setTimeout(()=>{ ta.focus(); ta.select(); },150);
       msg.textContent='表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。';
       msg.className='msg ok';
     }
@@ -716,20 +744,37 @@ for(let i=0;i<24;i++){
   fall.appendChild(sway);
   bgTri.appendChild(fall);
 }
-const go = id => {
-  if (id === "top"){ window.scrollTo({top:0, behavior:"smooth"}); return; }
-  document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
-};
-document.getElementById("creditPill").addEventListener("click", () => go("walletSection"));
-document.getElementById("createBtn").addEventListener("click", () => go("promptSection"));
-document.getElementById("missionScore").addEventListener("click", () => go("promptSection"));
-document.getElementById("missionCode").addEventListener("click", () => go("walletSection"));
-document.querySelectorAll(".tabNav button").forEach(b => {
-  b.addEventListener("click", () => {
-    document.querySelectorAll(".tabNav button").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    go(b.dataset.go);
-  });
+document.getElementById("creditPill").addEventListener("click", () => showPage("exchange"));
+document.getElementById("createBtn").addEventListener("click", () => window.open("https://pixai.art","_blank"));
+document.getElementById("missionScore").addEventListener("click", () => showPage("exchange"));
+document.getElementById("missionCode").addEventListener("click", () => showPage("exchange"));
+const menuPanel=document.getElementById("menuPanel");
+document.getElementById("menuBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  menuPanel.classList.toggle("open");
+});
+document.addEventListener("click", e => {
+  if(!menuPanel.contains(e.target)) menuPanel.classList.remove("open");
+});
+menuPanel.querySelectorAll("[data-page]").forEach(b => {
+  b.addEventListener("click", () => showPage(b.dataset.page));
+});
+document.getElementById("menuSave").addEventListener("click", async () => {
+  menuPanel.classList.remove("open");
+  const ta=document.getElementById("exportText");
+  ta.value=encodeSave();
+  showPage("exchange");
+  document.getElementById("dataFold").open=true;
+  const msg=document.getElementById("exportMsg");
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    msg.textContent="セーブデータをコピーしました。引っ越し先のブラウザで読み込んでください。";
+    msg.className="msg ok";
+  }catch(e){
+    setTimeout(()=>{ ta.focus(); ta.select(); },150);
+    msg.textContent="表示しました。全文をコピーして、引っ越し先のブラウザで読み込んでください。";
+    msg.className="msg ok";
+  }
 });
 })();
 
@@ -942,7 +987,8 @@ document.getElementById("importBtn").addEventListener("click", () => {
     enterGame();
     if (!hasData()){
       setTimeout(() => {
-        document.getElementById("dataSection").scrollIntoView({behavior:"smooth", block:"start"});
+        showPage("exchange");
+        document.getElementById("dataFold").open = true;
         document.getElementById("saveNotice").style.display = "block";
         document.getElementById("importText").focus({preventScroll:true});
       }, 700);
