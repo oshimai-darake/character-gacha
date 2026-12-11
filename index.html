@@ -258,6 +258,29 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .mission .tx{font-size:13px; font-weight:500; padding-left:9px; white-space:nowrap;}
   .mission .rw{font-size:12px;}
   .tagline{font-size:11px; margin-top:7px !important;}
+  .gachaTabs{position:relative; margin-top:6px;}
+  .gachaTabs img{width:100%; display:block;}
+  .gachaTabs button{position:absolute; top:0; height:100%; width:50%; background:none; border:none; margin:0; padding:0; cursor:pointer;}
+  .gachaTabs .tabL{left:0;} .gachaTabs .tabR{right:0;}
+  .gachaKv{position:relative; margin-top:8px; border-radius:16px; overflow:hidden;}
+  .gachaKv img.kv{width:100%; display:block; max-height:30dvh; object-fit:cover;}
+  .gachaKv .ssr{position:absolute; right:8px; top:8px; width:86px;}
+  .gachaKv .pickupName{position:absolute; left:10px; bottom:8px; color:#fff; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:14px; letter-spacing:.1em; text-shadow:0 1px 6px rgba(60,20,80,.65);}
+  .ratesBar{width:100%; display:block; margin-top:8px; cursor:pointer; background:none; border:none; padding:0;}
+  .ratesBar img{width:100%; display:block;}
+  .pullImgBtns{display:flex; gap:10px; margin-top:8px; align-items:stretch;}
+  .pullImgBtns button{flex:1; background:none; border:none; margin:0; padding:0; cursor:pointer;}
+  .pullImgBtns button img{width:100%; display:block;}
+  .pullImgBtns button:disabled{filter:grayscale(1) opacity(.45); cursor:default;}
+  .tutBanner{position:relative; margin-top:8px; border-radius:16px; overflow:hidden; background:linear-gradient(160deg,#fff0f7,#e8f6ff); border:1px solid var(--line); padding:10px 12px; display:flex; align-items:center; gap:10px;}
+  .tutBanner .ticket{width:92px; flex:none;}
+  .tutBanner .tutMain{flex:1; min-width:0;}
+  .tutBanner .tutLabel{height:20px; display:block;}
+  .tutBanner .tutDesc{font-size:12px; color:#5a718c; margin-top:3px; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif;}
+  .tutBanner .ato1{position:absolute; right:10px; top:8px; height:22px;}
+  .tutPullBtn{display:block; width:100%; background:none; border:none; margin:7px 0 0; padding:0; cursor:pointer;}
+  .tutPullBtn img{width:100%; display:block;}
+  #gachaResult{grid-template-columns:repeat(6,1fr);}
 </style>
 </head>
 <body>
@@ -425,16 +448,33 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 <div class="page" id="page-gacha">
 <h2 class="pageTitle">ガチャ</h2>
-<section id="gachaSection" style="margin-top:8px;">
-<p class="muted" style="font-size:13px;">1回100クレジット。排出率：N 52%／R 28%／SR 13%／SSR 5%／L 2%（キャラは均等）。<br>SSR以上が出ないまま100回引くと、100回目はSSR以上が確定します。<span id="pityInfo"></span></p>
-<div class="pullBtns">
-<button id="pull1Btn" type="button">1回引く（100）</button>
-<button id="pull10Btn" type="button">10回引く（1000）</button>
+<div class="tutBanner" id="tutBanner">
+<img class="ticket" src="assets/gacha_ticket.png" alt="虹色チケット">
+<div class="tutMain">
+<img class="tutLabel" src="assets/gacha_tutlabel.png" alt="チュートリアル限定">
+<p class="tutDesc">10回引けて、Lが1枚確定！</p>
+<button class="tutPullBtn" id="tutPullBtn" type="button"><img src="assets/gacha_tutbtn.png" alt="虹チケット1枚で引く"></button>
+</div>
+<img class="ato1" src="assets/gacha_ato1.png" alt="あと1回">
+</div>
+<div class="gachaTabs">
+<img src="assets/gacha_tabs.png" alt="ピックアップ／常設">
+<button class="tabL" id="tabPickup" type="button" aria-label="ピックアップ"></button>
+<button class="tabR" id="tabStandard" type="button" aria-label="常設"></button>
+</div>
+<div class="gachaKv">
+<img class="kv" id="gachaKv" src="assets/gacha_kv_particle.jpg" alt="ピックアップ">
+<img class="ssr" id="gachaSsr" src="assets/gacha_ssr.png" alt="SSR">
+<span class="pickupName" id="pickupName">ぱ〜てくる ピックアップ中！</span>
+</div>
+<button class="ratesBar" id="ratesBar" type="button"><img src="assets/gacha_rates.png" alt="排出内容／提供割合"></button>
+<p class="muted" id="ratesText" style="display:none; font-size:12px; margin-top:6px;">排出率：N 52%／R 28%／SR 13%／SSR 5%／L 2%。ピックアップ中はステラ・ムンネの出現率が3倍。SSR以上が出ないまま100回引くと、100回目はSSR以上が確定します。<span id="pityInfo"></span></p>
+<div class="pullImgBtns">
+<button id="pull1Btn" type="button"><img src="assets/gacha_pull1.png" alt="1回引く 100"></button>
+<button id="pull11Btn" type="button"><img src="assets/gacha_pull11.png" alt="11回引く 1000 1回分お得"></button>
 </div>
 <p class="msg" id="gachaMsg"></p>
 <div id="gachaResult"></div>
-</section>
-
 </div>
 
 <div class="page" id="page-collection">
@@ -529,6 +569,8 @@ const VARIANTS={N:["","2"], R:["","2"], SR:[""], SSR:[""], L:[""]};
 const TOTAL_CARDS=CHARACTERS.length*Object.values(VARIANTS).reduce((a,v)=>a+v.length,0);
 const RATES={N:0.52, R:0.28, SR:0.13, SSR:0.05, L:0.02};
 const PULL_COST=100, PITY_LIMIT=100;
+const PICKUP_IDS=["stella","munne"];
+let gachaMode="pickup";
 function normalizeState(s){
   if(!s || typeof s!=="object") s={};
   if(typeof s.credits!=="number") s.credits=0;
@@ -540,6 +582,7 @@ function normalizeState(s){
   if(typeof s.totalPulls!=="number") s.totalPulls=0;
   if(typeof s.lastBonusDate!=="string") s.lastBonusDate="";
   if(typeof s.bonusCount!=="number") s.bonusCount=0;
+  if(typeof s.tutorialDone!=="boolean") s.tutorialDone=false;
   return s;
 }
 function loadState(){
@@ -598,7 +641,8 @@ for(const ch of CHARACTERS) for(const rar of RARITIES) for(const v of VARIANTS[r
 document.getElementById("collectionGrid").innerHTML = html;
 renderBonus();
 document.getElementById("pull1Btn").disabled = state.credits < PULL_COST;
-document.getElementById("pull10Btn").disabled = state.credits < PULL_COST*10;
+document.getElementById("pull11Btn").disabled = state.credits < PULL_COST*10;
+document.getElementById("tutBanner").style.display = state.tutorialDone ? "none" : "flex";
 }
 
 function drawRarity(){
@@ -609,8 +653,14 @@ function drawRarity(){
   for(const rar of RARITIES){ if(r < RATES[rar]) return rar; r -= RATES[rar]; }
   return "N";
 }
+function drawCharacter(){
+  const weights = CHARACTERS.map(ch => (gachaMode==="pickup" && PICKUP_IDS.includes(ch.id)) ? 3 : 1);
+  let r = Math.random() * weights.reduce((a,b)=>a+b,0);
+  for(let i=0;i<CHARACTERS.length;i++){ if(r < weights[i]) return CHARACTERS[i]; r -= weights[i]; }
+  return CHARACTERS[0];
+}
 function pullGacha(times){
-  const cost = PULL_COST * times;
+  const cost = times===11 ? PULL_COST*10 : PULL_COST * times;
   const msg = document.getElementById("gachaMsg");
   if(state.credits < cost){
     msg.textContent = "クレジットが足りません（必要 " + cost + "／所持 " + state.credits + "）。";
@@ -621,7 +671,7 @@ function pullGacha(times){
   const results = [];
   for(let i=0;i<times;i++){
     const rar = drawRarity();
-    const ch = CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)];
+    const ch = drawCharacter();
     const variant = VARIANTS[rar][Math.floor(Math.random()*VARIANTS[rar].length)];
     const key = ch.id + "_" + rar + variant;
     const isNew = !state.cards[key];
@@ -639,7 +689,50 @@ function pullGacha(times){
   msg.className = "msg ok";
 }
 document.getElementById("pull1Btn").addEventListener("click", ()=>pullGacha(1));
-document.getElementById("pull10Btn").addEventListener("click", ()=>pullGacha(10));
+document.getElementById("pull11Btn").addEventListener("click", ()=>pullGacha(11));
+document.getElementById("ratesBar").addEventListener("click", ()=>{
+  const t=document.getElementById("ratesText");
+  t.style.display = t.style.display==="none" ? "block" : "none";
+});
+function setGachaMode(mode){
+  gachaMode=mode;
+  document.getElementById("gachaKv").src = mode==="pickup" ? "assets/gacha_kv_particle.jpg" : "assets/gacha_kv_group.jpg";
+  document.getElementById("gachaSsr").style.display = mode==="pickup" ? "block" : "none";
+  document.getElementById("pickupName").textContent = mode==="pickup" ? "ぱ〜てくる ピックアップ中！" : "常設ガチャ";
+}
+document.getElementById("tabPickup").addEventListener("click", ()=>setGachaMode("pickup"));
+document.getElementById("tabStandard").addEventListener("click", ()=>setGachaMode("standard"));
+document.getElementById("tutPullBtn").addEventListener("click", ()=>{
+  if(state.tutorialDone) return;
+  state.tutorialDone = true;
+  const results = [];
+  for(let i=0;i<10;i++){
+    const rar = drawRarity();
+    const ch = CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)];
+    const variant = VARIANTS[rar][Math.floor(Math.random()*VARIANTS[rar].length)];
+    results.push({ch, rar, variant});
+  }
+  if(!results.some(r=>r.rar==="L")){
+    const idx = Math.floor(Math.random()*results.length);
+    results[idx] = {ch: CHARACTERS[Math.floor(Math.random()*CHARACTERS.length)], rar:"L", variant:""};
+  }
+  let news = 0;
+  for(const r of results){
+    const key = r.ch.id + "_" + r.rar + r.variant;
+    r.isNew = !state.cards[key];
+    if(r.isNew) news++;
+    state.cards[key] = (state.cards[key] || 0) + 1;
+    state.totalPulls++;
+    state.pity = (r.rar==="SSR" || r.rar==="L") ? 0 : state.pity + 1;
+  }
+  saveState(state);
+  render();
+  document.getElementById("gachaResult").innerHTML =
+    results.map(r=>cardCellHTML(r.ch, r.rar, 0, r.isNew, r.variant).replace(' locked','')).join("");
+  const msg = document.getElementById("gachaMsg");
+  msg.textContent = "チュートリアルガチャ10回！ L確定！" + (news ? " NEW " + news + "枚！" : "");
+  msg.className = "msg ok";
+});
 render();
 
 (function(){
@@ -890,6 +983,7 @@ function encodeSave(){
     totalPulls: state.totalPulls,
     lastBonusDate: state.lastBonusDate,
     bonusCount: state.bonusCount,
+    tutorialDone: state.tutorialDone,
     exportedAt: new Date().toISOString()
   });
   const bytes = new TextEncoder().encode(payload);
@@ -944,7 +1038,8 @@ function decodeSave(text){
     return {ok:false, error:"ログインボーナス記録の形式が正しくありません。"};
   if(!Number.isInteger(bonusCount) || bonusCount < 0 || bonusCount > 7)
     return {ok:false, error:"ログインボーナス記録の値が正しくありません。"};
-  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount}};
+  const tutorialDone = obj.tutorialDone === true;
+  return {ok:true, state:{credits, totalEarned, usedCodes, usedDates, cards, pity, totalPulls, lastBonusDate, bonusCount, tutorialDone}};
 }
 
 
