@@ -260,7 +260,8 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .tagline{font-size:11px; margin-top:7px !important;}
   .gachaTabs{position:relative; margin-top:6px;}
   .gachaTabs img{width:100%; display:block;}
-  .gachaTabs button{position:absolute; top:0; height:100%; width:50%; background:none; border:none; margin:0; padding:0; cursor:pointer;}
+  .gachaTabs button{position:absolute; top:0; height:100%; width:50%; background:none; border:none; margin:0; padding:0; cursor:pointer; border-radius:12px;}
+  .gachaTabs button.inactive{background:rgba(240,244,248,.55);}
   .gachaTabs .tabL{left:0;} .gachaTabs .tabR{right:0;}
   .gachaKv{position:relative; margin-top:8px; border-radius:16px; overflow:hidden;}
   .gachaKv img.kv{width:100%; display:block; max-height:30dvh; object-fit:cover;}
@@ -460,7 +461,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="gachaTabs">
 <img src="assets/gacha_tabs.png" alt="ピックアップ／常設">
 <button class="tabL" id="tabPickup" type="button" aria-label="ピックアップ"></button>
-<button class="tabR" id="tabStandard" type="button" aria-label="常設"></button>
+<button class="tabR inactive" id="tabStandard" type="button" aria-label="常設"></button>
 </div>
 <div class="gachaKv">
 <img class="kv" id="gachaKv" src="assets/gacha_kv_particle.jpg" alt="ピックアップ">
@@ -683,7 +684,7 @@ function pullGacha(times){
   saveState(state);
   render();
   document.getElementById("gachaResult").innerHTML =
-    results.map(r=>cardCellHTML(r.ch, r.rar, 0, r.isNew, r.variant).replace(' locked','')).join("");
+    results.map(r=>cardCellHTML(r.ch, r.rar, 1, r.isNew, r.variant).replace(' locked','')).join("");
   const news = results.filter(r=>r.isNew).length;
   msg.textContent = times + "回引きました。" + (news ? " NEW " + news + "枚！" : "");
   msg.className = "msg ok";
@@ -699,6 +700,8 @@ function setGachaMode(mode){
   document.getElementById("gachaKv").src = mode==="pickup" ? "assets/gacha_kv_particle.jpg" : "assets/gacha_kv_group.jpg";
   document.getElementById("gachaSsr").style.display = mode==="pickup" ? "block" : "none";
   document.getElementById("pickupName").textContent = mode==="pickup" ? "ぱ〜てくる ピックアップ中！" : "常設ガチャ";
+  document.getElementById("tabPickup").classList.toggle("inactive", mode!=="pickup");
+  document.getElementById("tabStandard").classList.toggle("inactive", mode!=="standard");
 }
 document.getElementById("tabPickup").addEventListener("click", ()=>setGachaMode("pickup"));
 document.getElementById("tabStandard").addEventListener("click", ()=>setGachaMode("standard"));
@@ -728,7 +731,7 @@ document.getElementById("tutPullBtn").addEventListener("click", ()=>{
   saveState(state);
   render();
   document.getElementById("gachaResult").innerHTML =
-    results.map(r=>cardCellHTML(r.ch, r.rar, 0, r.isNew, r.variant).replace(' locked','')).join("");
+    results.map(r=>cardCellHTML(r.ch, r.rar, 1, r.isNew, r.variant).replace(' locked','')).join("");
   const msg = document.getElementById("gachaMsg");
   msg.textContent = "チュートリアルガチャ10回！ L確定！" + (news ? " NEW " + news + "枚！" : "");
   msg.className = "msg ok";
