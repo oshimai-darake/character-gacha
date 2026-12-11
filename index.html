@@ -350,7 +350,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
       </svg>
     </div>
     <div class="micShadow"></div>
-    <button id="startBtn">restart</button>
+    <button id="startBtn">はじめから</button>
     <button id="continueBtn">continue</button>
     <p class="titleCaption">AI採点で貯めるキャラガチャ</p>
   </div>
@@ -1193,10 +1193,10 @@ document.getElementById("importBtn").addEventListener("click", () => {
     ts.classList.add("hide");
     setTimeout(() => { ts.style.display = "none"; }, 650);
   };
-  const hasData = () => state.credits > 0 || state.totalEarned > 0 || state.usedCodes.length > 0;
+  const hasData = () => state.credits > 0 || state.totalEarned > 0 || state.usedCodes.length > 0 || Object.keys(state.cards||{}).length > 0 || (state.totalPulls||0) > 0 || !!state.tutorialDone || (state.bonusCount||0) > 0;
   document.getElementById("startBtn").addEventListener("click", () => {
     if (hasData()){
-      if (!confirm("このブラウザにセーブデータがあります。\nrestartすると今のデータ（クレジット・受付済みコードの記録）が全部消えます。\n本当に最初から始めますか？")) return;
+      if (!confirm("このブラウザに遊んだデータがあります。\nはじめからにすると、今のデータ（クレジット・カード・受付済みコードの記録など）が全部消えます。\n本当に最初からやり直しますか？")) return;
       state = {credits:0, totalEarned:0, usedCodes:[], usedDates:[]};
       saveState(state); render();
       document.getElementById("exportText").value = "";
