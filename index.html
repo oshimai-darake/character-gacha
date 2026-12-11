@@ -109,6 +109,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .odaiWin .in{display:flex; align-items:baseline; gap:9px; transform:skewX(16deg); text-shadow:none; white-space:nowrap;}
   .odaiWin .cat{font-size:10.5px; font-weight:bold; letter-spacing:.14em; opacity:.65;}
   .odaiWin .word{font-size:15.5px; font-weight:bold; letter-spacing:.1em;}
+  .odaiPhrase{font-family:'Shippori Mincho','Hiragino Mincho ProN',serif; text-align:center; font-size:14.5px; line-height:1.9; letter-spacing:.06em; color:#5a6b7d; margin:16px 12px 0;}
   .dots{display:flex; gap:7px; justify-content:center; margin-top:13px;}
   .dots i{width:8px; height:8px; border-radius:50%; background:#cdd8e2; display:block;}
   .dots i.on{background:#38b6d9;}
@@ -212,6 +213,7 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <div class="odaiWins" id="odaiWins"></div>
 </div>
 </div>
+<p class="odaiPhrase" id="odaiPhrase"></p>
 <div class="dots" id="bannerDots"></div>
 <button class="createBtn" id="createBtn" type="button">
 <img class="bg" src="assets/btn_cyan.png" alt="">
@@ -529,6 +531,86 @@ document.getElementById('themeTitle').textContent=odaiPick.map(o=>o.word).join('
 document.getElementById('odaiWins').innerHTML=odaiPick.map((o,i)=>
   '<div class="odaiWin '+(i===1?'n':'w')+'"><span class="in"><span class="cat">'+o.cat+'</span><span class="word">'+o.word+'</span></span></div>'
 ).join('');
+/* お題の組み合わせから毎日のワンフレーズを生成 */
+const THEME_CLASS={
+  '喜び':'emo','悲しみ':'emo','怒り':'emo','不安':'emo','恋心':'emo','憧れ':'emo','眠気':'emo','驚き':'emo',
+  '走る':'verb','踊る':'verb','振り返る':'verb','手を伸ばす':'verb','傘を差す':'verb','空を見上げる':'verb',
+  '花摘み':'noun','読書':'noun',
+  'りんご':'obj','いちご':'obj','桃':'obj','ぶどう':'obj','レモン':'obj','さくらんぼ':'obj','ひまわり':'obj','桜':'obj','薔薇':'obj','藤':'obj','紫陽花':'obj','彼岸花':'obj',
+  '星空':'sky','惑星':'sky','月面':'sky','流星群':'sky','銀河':'sky','宇宙船':'sky',
+  '春':'season','夏':'season','秋':'season','冬':'season',
+  '雨の駅':'place','洋館':'place','喫茶店':'place','図書館':'place','温室':'place','時計塔':'place','廃墟':'place','遊園地':'place','水族館':'place'
+};
+const PHRASES={
+  emo:[
+    '{f}の袖口を握りしめて、{t}だけが置いていかれた。',
+    '{t}は、{f}のポケットの中で小さく震えていた。',
+    '言えなかった{t}が、{f}の裾でほどけていく。',
+    '{f}を着た日の{t}は、まだ胸の奥で光っている。',
+    '{t}に名前をつけるなら、きっと{f}の色をしている。',
+    '{f}のボタンひとつ分、{t}が近づいた気がした。'
+  ],
+  verb:[
+    '{f}の裾を翻して、{t}だけの午後だった。',
+    '{t}たびに、{f}が風を孕んで膨らんだ。',
+    '{f}を着て{t}。それだけで、今日は少し特別だ。',
+    '{t}背中を、{f}の色だけが追いかけていた。',
+    'ねえ、{f}のまま{t}って、なんだか映画みたいだね。',
+    '{t}理由は言わない。{f}が揺れるのを見ていたいだけ。'
+  ],
+  noun:[
+    '{f}の袖に、{t}の午後の匂いが残っている。',
+    '{t}の合間に見上げた空は、{f}みたいな色だった。',
+    '{f}を着てする{t}は、いつもより少しだけ背伸びしている。',
+    '{t}に夢中な横顔と、{f}の静かな揺れ。'
+  ],
+  obj:[
+    '{f}の隣で、{t}だけが季節を先取りしていた。',
+    '{t}を一輪、{f}の胸ポケットに挿して帰ろう。',
+    '{f}と{t}、どちらが先に色づいたんだろう。',
+    '{t}の甘い香りが、{f}の袖口に移っていた。',
+    'ねえ、{t}みたいに笑う日は、{f}がよく似合うね。',
+    '{f}の裾に落ちた{t}の影が、夕方まで離れなかった。'
+  ],
+  sky:[
+    '{f}の裾が、{t}の端っこに触れていた。',
+    '{t}を見上げる背中に、{f}だけが寄り添っていた。',
+    '{f}を着たまま、{t}まで歩いていけそうな夜だった。',
+    '{t}の光が、{f}のボタンに小さく反射している。',
+    'ねえ、{t}の向こう側にも、{f}の子はいるのかな。',
+    '{f}と{t}のあいだに、言いかけた言葉が浮かんでいた。'
+  ],
+  season:[
+    '{t}の入口で、{f}だけが少し早足だった。',
+    '{f}を着ると、{t}の匂いが近づいてくる。',
+    '{t}が終わる前に、{f}でもう一度会いたい。',
+    '{f}の袖口に、{t}の名残が引っかかっていた。',
+    'ねえ、{t}って、{f}みたいな色をしているね。',
+    '{t}の真ん中で、{f}だけが季節外れに輝いていた。'
+  ],
+  place:[
+    '{t}の窓辺で、{f}の子がずっと何かを待っていた。',
+    '{f}の足音が、{t}の静けさに溶けていく。',
+    '{t}で見つけた{f}の影を、今日も思い出している。',
+    '{f}を着て{t}へ行く日は、少しだけ勇気がいる。',
+    'ねえ、{t}のあの席、{f}の子のために空けておこう。',
+    '{t}の帰り道、{f}の裾に夕日が引っかかっていた。'
+  ]
+};
+const PHRASE_TAILS=[
+  '——{c}。その一瞬だけを、そっと切り取って。',
+  '——{c}。あの日の光は、まだここにある。',
+  '——{c}。言葉より先に、目が覚えていた。',
+  '——{c}。続きは、夢の中で会おう。'
+];
+(function(){
+  const f=odaiPick[0].word, t=odaiPick[1].word, c=odaiPick[2].word;
+  const pool=PHRASES[THEME_CLASS[t]||'obj'];
+  const main=pool[Math.floor(rand()*pool.length)];
+  const tail=PHRASE_TAILS[Math.floor(rand()*PHRASE_TAILS.length)];
+  document.getElementById('odaiPhrase').textContent=
+    (main+tail).replace(/\{f\}/g,f).replace(/\{t\}/g,t).replace(/\{c\}/g,c);
+})();
 /* 背景：虹色の三角がふよふよ落下 */
 const bgTri=document.getElementById('bgTri');
 const triColors=['#ff9db0','#ffb37a','#ffe27a','#a8e6a1','#8fd8f2','#9db8ff','#c9a7eb'];
