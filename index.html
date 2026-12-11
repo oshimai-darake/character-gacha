@@ -14,7 +14,7 @@
 --gold:#c9930a; --ok:#1d9e57; --ng:#d64545;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); background-attachment:fixed; color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:14px 14px 18px; overflow:hidden; height:100dvh;}
+body{background:linear-gradient(180deg,#fbfaf7 0%,#f7f5ef 45%,#eef4f9 100%); background-attachment:fixed; color:var(--text); font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; padding:14px 14px 104px; overflow:hidden; height:100dvh;}
 .wrap{max-width:680px; margin:0 auto; position:relative; z-index:1;}
 #bgTri{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
 #bgTri .fall{position:absolute; top:-40px; animation-name:triFall; animation-timing-function:linear; animation-iteration-count:infinite; will-change:transform;}
@@ -100,15 +100,15 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .themeTag span{display:inline-block; transform:skewX(14deg);}
   .themeTitle{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:clamp(18px,5.2vw,27px); font-weight:500; letter-spacing:.14em; margin-top:10px; white-space:nowrap;}
   .odaiWins{margin-top:12px; display:flex; flex-direction:column; align-items:flex-start;}
-  .odaiWin{transform:skewX(-16deg); padding:2.5px 16px 2.5px 13px; margin-top:-2px; box-shadow:0 2px 6px rgba(10,30,80,.18);}
+  .odaiWin{transform:skewX(-16deg); padding:1.5px 11px 1.5px 9px; margin-top:-2px; box-shadow:0 2px 6px rgba(10,30,80,.18);}
   .odaiWin:first-child{margin-top:0;}
-  .odaiWin:nth-child(2){margin-left:26px;}
-  .odaiWin:nth-child(3){margin-left:52px;}
+  .odaiWin:nth-child(2){margin-left:18px;}
+  .odaiWin:nth-child(3){margin-left:36px;}
   .odaiWin.w{background:rgba(255,255,255,.92); color:#27405e;}
   .odaiWin.n{background:rgba(24,48,96,.88); color:#fff;}
-  .odaiWin .in{display:flex; align-items:baseline; gap:9px; transform:skewX(16deg); text-shadow:none; white-space:nowrap;}
-  .odaiWin .cat{font-size:9.5px; font-weight:500; letter-spacing:.14em; opacity:.6;}
-  .odaiWin .word{font-size:13.5px; font-weight:500; letter-spacing:.1em;}
+  .odaiWin .in{display:flex; align-items:baseline; gap:6px; transform:skewX(16deg); text-shadow:none; white-space:nowrap;}
+  .odaiWin .cat{font-size:8.5px; font-weight:500; letter-spacing:.1em; opacity:.6;}
+  .odaiWin .word{font-size:12px; font-weight:500; letter-spacing:.05em;}
   .carousel{margin-top:18px; overflow:hidden; border-radius:22px; box-shadow:0 10px 28px rgba(70,110,170,.28); touch-action:pan-y; cursor:grab;}
   .carouselTrack{display:flex; transition:transform .45s cubic-bezier(.22,.9,.3,1);}
   .carouselTrack.noTrans{transition:none;}
@@ -414,6 +414,15 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 
 </div>
 
+<nav class="tabNav" aria-label="メインメニュー">
+<img class="bg" src="assets/tabbar.png" alt="">
+<div class="items">
+<button type="button" class="on" data-page="home"><img src="assets/icon_home.png" alt=""><span>ホーム</span></button>
+<button type="button" data-page="gacha"><img src="assets/icon_capsule.png" alt=""><span>ガチャ</span></button>
+<button type="button" data-page="collection"><img src="assets/icon_cards.png" alt=""><span>カード</span></button>
+<button type="button" data-page="playlist"><img src="assets/icon_headphones.png" alt=""><span>楽曲</span></button>
+</div>
+</nav>
 </div>
 
 <script>
@@ -512,6 +521,7 @@ function cardCellHTML(ch, rar, count, isNew, variant){
 }
 function showPage(name){
   document.querySelectorAll(".page").forEach(pg=>pg.classList.toggle("on", pg.id==="page-"+name));
+  document.querySelectorAll(".tabNav button").forEach(b=>b.classList.toggle("on", b.dataset.page===name));
   const mp=document.getElementById("menuPanel");
   if(mp) mp.classList.remove("open");
   window.scrollTo(0,0);
@@ -757,6 +767,9 @@ document.addEventListener("click", e => {
   if(!menuPanel.contains(e.target)) menuPanel.classList.remove("open");
 });
 menuPanel.querySelectorAll("[data-page]").forEach(b => {
+  b.addEventListener("click", () => showPage(b.dataset.page));
+});
+document.querySelectorAll(".tabNav button").forEach(b => {
   b.addEventListener("click", () => showPage(b.dataset.page));
 });
 document.getElementById("menuSave").addEventListener("click", async () => {
