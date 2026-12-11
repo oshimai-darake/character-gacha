@@ -186,9 +186,9 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   .page.on{display:block;}
   .topRight{display:flex; align-items:center; gap:8px;}
   .menuBtn{width:47px; height:47px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.9); color:#33506e; font-size:20px; cursor:pointer; padding:0; margin:0; line-height:1;}
-  .menuPanel{position:absolute; top:56px; right:0; z-index:60; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 34px rgba(70,110,170,.25); padding:8px; display:none; min-width:190px;}
-  .menuPanel.open{display:block;}
-  .menuPanel button{display:flex; align-items:center; gap:10px; width:100%; background:none; border:none; margin:0; padding:11px 12px; font-size:15px; font-weight:bold; color:#33506e; border-radius:10px; cursor:pointer; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; letter-spacing:.08em;}
+  .menuPanel{position:relative; z-index:60; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:16px; padding:8px; display:none; margin-top:8px;}
+  .menuPanel.open{display:flex; flex-wrap:wrap; gap:2px;}
+  .menuPanel button{display:flex; align-items:center; gap:7px; width:auto; flex:1 1 30%; justify-content:center; background:none; border:none; margin:0; padding:11px 12px; font-size:15px; font-weight:bold; color:#33506e; border-radius:10px; cursor:pointer; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; letter-spacing:.08em;}
   .menuPanel button:hover{background:#eef5f8;}
   .menuPanel button img{width:22px; height:22px;}
   .pageTitle{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:24px; letter-spacing:.18em; color:#2e4a6b; margin:14px 2px 2px;}
