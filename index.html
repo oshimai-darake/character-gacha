@@ -568,10 +568,6 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 <button class="zoomNav zoomNext" id="zoomNext" type="button" aria-label="次へ">›</button>
 <div class="zoomCount" id="zoomCount"></div>
 </div>
-<div id="miniWindow"><div class="win">
-<div class="winHead"><span class="winTitle" id="miniTitle">ミニゲーム</span><button class="winClose" id="miniClose" type="button" aria-label="閉じる">✕</button></div>
-<div id="miniScroll"><div id="miniArea"></div><p class="msg ok" id="miniMsg"></p></div>
-</div></div>
 <div id="gachaAnim"><img class="gem" src="assets/icon_gem.png" alt=""><div class="animTxt">ガチャ中…</div></div>
 </div>
 
@@ -614,6 +610,10 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </nav>
 </div>
 
+<div id="miniWindow"><div class="win">
+<div class="winHead"><span class="winTitle" id="miniTitle">ミニゲーム</span><button class="winClose" id="miniClose" type="button" aria-label="閉じる">✕</button></div>
+<div id="miniScroll"><div id="miniArea"></div><p class="msg ok" id="miniMsg"></p></div>
+</div></div>
 <script>
 const PROMPT_TEXT = `あなたは画像採点AIです。これから渡す画像を、以下のルールで厳密に採点してください。推測で画像の内容を補わないこと。画像が見えない場合は採点を中止し、その旨だけ伝えてください。
 
