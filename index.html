@@ -293,6 +293,24 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
   #gachaResult .cardCell.rar-SSR{box-shadow:0 0 16px 3px rgba(255,205,80,.95);}
   #gachaResult .cardCell.rar-SR{box-shadow:0 0 12px 2px rgba(190,210,235,.9);}
   @media (prefers-reduced-motion: reduce){#gachaResult .cardCell{animation:none;} #gachaAnim .gem{animation:none;}}
+  #resultWindow{position:fixed; inset:0; z-index:210; display:none; align-items:center; justify-content:center; background:rgba(40,50,80,.45); padding:18px;}
+  #resultWindow.on{display:flex;}
+  #resultWindow .win{background:linear-gradient(180deg,#ffffff,#eef6fb); border-radius:20px; width:min(94vw,560px); max-height:86dvh; display:flex; flex-direction:column; padding:16px; box-shadow:0 18px 44px rgba(40,70,120,.35);}
+  #resultWindow .winHead{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  #resultWindow .winTitle{font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; font-size:17px; letter-spacing:.12em; color:#33506e;}
+  #resultWindow .winClose{width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:#fff; color:#5a718c; font-size:16px; cursor:pointer; margin:0; padding:0; flex:none;}
+  #resultScroll{overflow-y:auto; margin-top:12px; padding:4px 2px; -webkit-overflow-scrolling:touch;}
+  #resultGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  #resultGrid .cardCell{cursor:pointer; animation:cardReveal .55s cubic-bezier(.2,.9,.3,1.2) both;}
+  #resultGrid .cardCell.rar-L{box-shadow:0 0 18px 4px rgba(255,170,230,.95),0 0 34px 8px rgba(140,220,255,.8);}
+  #resultGrid .cardCell.rar-SSR{box-shadow:0 0 16px 3px rgba(255,205,80,.95);}
+  #resultGrid .cardCell.rar-SR{box-shadow:0 0 12px 2px rgba(190,210,235,.9);}
+  #cardZoom{position:fixed; inset:0; z-index:220; display:none; align-items:center; justify-content:center; background:rgba(30,38,64,.72); padding:20px;}
+  #cardZoom.on{display:flex;}
+  #cardZoom .zoomCard{width:min(78vw,340px);}
+  #cardZoom .zoomNav{position:absolute; top:50%; transform:translateY(-50%); width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,.9); color:#33506e; font-size:20px; cursor:pointer; margin:0; padding:0;}
+  #cardZoom .zoomPrev{left:12px;} #cardZoom .zoomNext{right:12px;}
+  #cardZoom .zoomCount{position:absolute; bottom:26px; left:0; right:0; text-align:center; color:#fff; font-family:'Kiwi Maru','Hiragino Maru Gothic ProN',sans-serif; letter-spacing:.2em; font-size:13px;}
 </style>
 </head>
 <body>
@@ -487,6 +505,16 @@ code{background:#f0f3f6; border:1px solid var(--line); border-radius:6px; paddin
 </div>
 <p class="msg" id="gachaMsg"></p>
 <div id="gachaResult"></div>
+<div id="resultWindow"><div class="win">
+<div class="winHead"><span class="winTitle" id="resultTitle">ガチャ結果</span><button class="winClose" id="resultClose" type="button" aria-label="閉じる">✕</button></div>
+<div id="resultScroll"><div id="resultGrid"></div></div>
+</div></div>
+<div id="cardZoom">
+<button class="zoomNav zoomPrev" id="zoomPrev" type="button" aria-label="前へ">‹</button>
+<div class="zoomCard" id="zoomCard"></div>
+<button class="zoomNav zoomNext" id="zoomNext" type="button" aria-label="次へ">›</button>
+<div class="zoomCount" id="zoomCount"></div>
+</div>
 <div id="gachaAnim"><img class="gem" src="assets/icon_gem.png" alt=""><div class="animTxt">ガチャ中…</div></div>
 </div>
 
@@ -666,19 +694,46 @@ function drawRarity(){
   for(const rar of RARITIES){ if(r < RATES[rar]) return rar; r -= RATES[rar]; }
   return "N";
 }
+let lastResults=[];
 function showGachaResults(results, text){
+  lastResults=results;
   const anim=document.getElementById("gachaAnim");
   const msg=document.getElementById("gachaMsg");
   msg.textContent=""; msg.className="msg";
-  document.getElementById("gachaResult").innerHTML="";
   anim.classList.add("on");
   setTimeout(()=>{
     anim.classList.remove("on");
-    document.getElementById("gachaResult").innerHTML =
-      results.map((r,i)=>cardCellHTML(r.ch, r.rar, 1, r.isNew, r.variant).replace(' locked','').replace('class="cardCell','style="animation-delay:'+(i*0.12)+'s" class="cardCell')).join("");
+    document.getElementById("resultTitle").textContent=text;
+    document.getElementById("resultGrid").innerHTML =
+      results.map((r,i)=>cardCellHTML(r.ch, r.rar, 1, r.isNew, r.variant).replace(' locked','').replace('class="cardCell','data-idx="'+i+'" style="animation-delay:'+(i*0.12)+'s" class="cardCell')).join("");
+    document.getElementById("resultScroll").scrollTop=0;
+    document.getElementById("resultWindow").classList.add("on");
     msg.textContent=text; msg.className="msg ok";
   }, 950);
 }
+let zoomIdx=0;
+function openZoom(i){
+  zoomIdx=(i+lastResults.length)%lastResults.length;
+  const r=lastResults[zoomIdx];
+  document.getElementById("zoomCard").innerHTML=cardCellHTML(r.ch, r.rar, 1, r.isNew, r.variant).replace(' locked','');
+  document.getElementById("zoomCount").textContent=(zoomIdx+1)+" / "+lastResults.length;
+  document.getElementById("cardZoom").classList.add("on");
+}
+document.getElementById("resultGrid").addEventListener("click", e=>{
+  const cell=e.target.closest(".cardCell");
+  if(cell) openZoom(Number(cell.dataset.idx));
+});
+document.getElementById("resultClose").addEventListener("click", ()=>{
+  document.getElementById("resultWindow").classList.remove("on");
+});
+document.getElementById("resultWindow").addEventListener("click", e=>{
+  if(e.target.id==="resultWindow") e.currentTarget.classList.remove("on");
+});
+document.getElementById("zoomPrev").addEventListener("click", e=>{ e.stopPropagation(); openZoom(zoomIdx-1); });
+document.getElementById("zoomNext").addEventListener("click", e=>{ e.stopPropagation(); openZoom(zoomIdx+1); });
+document.getElementById("cardZoom").addEventListener("click", e=>{
+  if(!e.target.closest(".zoomNav")) e.currentTarget.classList.remove("on");
+});
 function drawCharacter(){
   const weights = CHARACTERS.map(ch => (gachaMode==="pickup" && PICKUP_IDS.includes(ch.id)) ? 3 : 1);
   let r = Math.random() * weights.reduce((a,b)=>a+b,0);
